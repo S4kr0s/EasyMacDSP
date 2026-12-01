@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>EasyMacDSP</string>
+<key>CFBundleIdentifier</key><string>de.sakros.EasyMacDSP</string>
+<key>CFBundleName</key><string>EasyMacDSP</string>
+<key>CFBundleDisplayName</key><string>EasyMacDSP</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleShortVersionString</key><string>@VERSION@</string>
+<key>CFBundleVersion</key><string>@BUILD@</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
+<key>LSMinimumSystemVersion</key><string>@MIN_MACOS@</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSHumanReadableCopyright</key><string>Made by Sakros. GPL-3.0. Unofficial; not affiliated with Steinberg or Yamaha.</string>
+<key>NSMicrophoneUsageDescription</key><string>EasyMacDSP reads the UR44's inputs to build the stream mix you send to other apps.</string>
+<key>NSAudioCaptureUsageDescription</key><string>EasyMacDSP captures the sound of apps you choose so it can send them to a different mix on the UR44.</string>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>de.sakros.EasyMacDSP</string><key>CFBundleURLSchemes</key><array><string>easymacdsp</string><string>ur44mixer</string></array></dict></array>
+<key>SUEnableSystemProfiling</key><false/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>

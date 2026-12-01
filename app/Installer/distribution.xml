@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>INSTALLER_TITLE</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="LICENSE.txt"/>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <volume-check><allowed-os-versions><os-version min="@MIN_MACOS@"/></allowed-os-versions></volume-check>
+    <choices-outline>
+        <line choice="app"/>
+        <line choice="virtual-devices"/>
+    </choices-outline>
+    <choice id="app" title="CHOICE_APP_TITLE" description="CHOICE_APP_DESCRIPTION" enabled="false" selected="true">
+        <pkg-ref id="de.sakros.EasyMacDSP.app"/>
+    </choice>
+    <choice id="virtual-devices" title="CHOICE_DEVICES_TITLE" description="CHOICE_DEVICES_DESCRIPTION" start_selected="true">
+        <pkg-ref id="de.sakros.EasyMacDSP.UR44Virtual"/>
+    </choice>
+    <pkg-ref id="de.sakros.EasyMacDSP.app" version="@VERSION@" onConclusion="none">EasyMacDSP-app.pkg</pkg-ref>
+    <pkg-ref id="de.sakros.EasyMacDSP.UR44Virtual" version="@VERSION@" onConclusion="none">EasyMacDSP-virtual-devices.pkg</pkg-ref>
+</installer-gui-script>

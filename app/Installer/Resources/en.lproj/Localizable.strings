@@ -1,0 +1,5 @@
+"INSTALLER_TITLE" = "EasyMacDSP";
+"CHOICE_APP_TITLE" = "EasyMacDSP";
+"CHOICE_APP_DESCRIPTION" = "The mixer app for the Steinberg UR44, installed in Applications.";
+"CHOICE_DEVICES_TITLE" = "Virtual audio devices";
+"CHOICE_DEVICES_DESCRIPTION" = "Optional. Adds “UR44 Stream Mix” and “UR44 Chat Mix”, so OBS or a call app can record the stream mixes. Installs a small Core Audio plug-in in /Library/Audio/Plug-Ins/HAL and restarts the audio system (sound drops for a moment). You can add or remove it later in EasyMacDSP > Setup.";

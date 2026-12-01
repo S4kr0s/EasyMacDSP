@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # EasyKit resolves from its public repo; private forks without access skip CI instead of failing.
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-26
+    defaults:
+      run:
+        shell: bash  # -eo pipefail: a failing swift build fails the tee pipeline
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build
+        run: swift build 2>&1 | tee build.log
+      - name: No warnings
+        run: "! grep -E 'warning:' build.log"
+      - name: Tests
+        run: swift test
+      - name: Protocol decoder (ur44check offline, synthetic log)
+        # The fixture holds one parameter change and one state dump: a decoder that finds none fails.
+        run: |
+          swift run ur44check offline Tests/Fixtures/offline.log | tee offline.txt
+          grep -Eq 'param changes re-encoded: [1-9][0-9]*, state dumps: [1-9]' offline.txt
+      - name: Every shown string is translated
+        run: Scripts/check_strings.sh
+      - name: App bundle (ad-hoc signed)
+        run: Scripts/build.sh --pkg

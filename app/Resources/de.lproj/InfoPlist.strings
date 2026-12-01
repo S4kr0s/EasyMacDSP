@@ -1,0 +1,4 @@
+/* German Info.plist strings (permission prompts). */
+"NSMicrophoneUsageDescription" = "EasyMacDSP liest die Eingänge des UR44, um den Stream-Mix zu bilden, den du an andere Apps sendest.";
+"NSAudioCaptureUsageDescription" = "EasyMacDSP nimmt den Ton der Apps auf, die du auswählst, damit es sie an einen anderen Mix des UR44 senden kann.";
+"NSHumanReadableCopyright" = "Von Sakros. GPL-3.0. Inoffiziell; nicht mit Steinberg oder Yamaha verbunden.";
