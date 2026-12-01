@@ -10,7 +10,7 @@
 # Version: ../VERSION is the single source (CFBundleShortVersionString); CFBundleVersion is the commit count.
 # Release settings come from the environment:
 #   EASY_SIGN_IDENTITY       default "Developer ID Application: Philipp Schlosser (J82ZL7RLSF)"
-#   EASY_INSTALLER_IDENTITY  default "Developer ID Installer: Philipp Schlosser (J82ZL7RLSF)"
+#   EASY_INSTALLER_IDENTITY  default "Developer ID Installer: Philipp Schloesser (J82ZL7RLSF)"
 #   EASY_NOTARY_PROFILE      a `notarytool store-credentials` keychain profile (local), or
 #   NOTARY_KEY_PATH + NOTARY_KEY_ID + NOTARY_ISSUER   an App Store Connect API key (CI)
 #   SPARKLE_PUBLIC_KEY       EdDSA public key; otherwise app/sparkle_public_key.txt
@@ -39,7 +39,7 @@ VERSION="$(tr -d '[:space:]' < ../VERSION)"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 MIN_MACOS="15.0"
 SIGN_ID="${EASY_SIGN_IDENTITY:-Developer ID Application: Philipp Schlosser (J82ZL7RLSF)}"
-INSTALLER_ID="${EASY_INSTALLER_IDENTITY:-Developer ID Installer: Philipp Schlosser (J82ZL7RLSF)}"
+INSTALLER_ID="${EASY_INSTALLER_IDENTITY:-Developer ID Installer: Philipp Schloesser (J82ZL7RLSF)}"
 FEED_URL="${SPARKLE_FEED_URL:-https://github.com/S4kr0s/EasyMacDSP/releases/latest/download/appcast.xml}"
 
 # An identity is used only when it matches by its full name: never the first match.
