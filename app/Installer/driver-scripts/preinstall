@@ -1,0 +1,35 @@
+#!/bin/sh
+# Keep EasyMacDSP's Setup window from swapping the plug-in while Installer writes it: Setup takes this lock with
+# lockf for its whole install or removal and fails at once while someone else holds it. A helper takes it here
+# (waiting up to 2 minutes for a Setup install that is running) and holds it until postinstall removes the
+# marker, for at least 2 minutes and after that for as long as the process that ran this script (Installer's
+# script runner) is alive: a slow or paused install keeps the lock, and a failed one (no postinstall) frees it
+# within 2 minutes of Installer giving up. The marker is named after the runner's pid, so Setup removes the
+# marker of a runner that is gone and gets the lock at once instead of waiting out the 2 minutes (a retry's
+# marker has its own name and is never removed that way).
+hal="$3/Library/Audio/Plug-Ins/HAL"
+lock="$hal/.UR44Virtual.lock"
+runner=$PPID
+mark="$hal/.UR44Virtual.pkg-installing.$runner"
+owned="$hal/.UR44Virtual.pkg-locked.$runner"   # per install: another install's helper never counts
+/bin/mkdir -p "$hal" || { echo "Cannot prepare $hal." >&2; exit 1; }
+# An earlier install in this same runner that failed left its marker, and its helper still holds the lock (the
+# runner is alive): take the marker away and give that helper the second it needs to let go.
+if [ -e "$mark" ]; then
+    /bin/rm -f "$mark"; i=0
+    while [ -e "$owned" ] && [ $i -lt 30 ]; do /bin/sleep 0.1; i=$((i+1)); done
+fi
+/bin/rm -f "$owned" && : > "$mark" || { echo "Cannot prepare $hal." >&2; exit 1; }
+/usr/bin/nohup /usr/bin/lockf -k -t 120 "$lock" /bin/sh -c \
+    '/usr/bin/touch "$2"; i=0
+     while [ -e "$1" ] && { [ $i -lt 120 ] || /bin/kill -0 "$3" 2>/dev/null; }; do /bin/sleep 1; i=$((i+1)); done
+     /bin/rm -f "$2"' \
+    sh "$mark" "$owned" "$runner" >/dev/null 2>&1 &
+# Go on once the helper itself holds the lock (a lock held by Setup does not count).
+i=0
+while [ ! -e "$owned" ] && [ $i -lt 1250 ]; do /bin/sleep 0.1; i=$((i+1)); done
+[ -e "$owned" ] && exit 0
+# Setup is still changing the plug-in: stop rather than write over it (Installer reports the failure).
+/bin/rm -f "$mark"
+echo "EasyMacDSP's Setup is still installing or removing the UR44 virtual devices. Try again when it is done." >&2
+exit 1

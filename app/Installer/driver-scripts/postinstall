@@ -1,0 +1,16 @@
+#!/bin/sh
+# The payload is in place: let this install's preinstall helper release the lock it holds against EasyMacDSP's
+# Setup. That helper is the one holding the lock, so its .pkg-locked file exists; another install still waiting
+# for the lock keeps its marker (its helper has not taken the lock yet).
+hal="$3/Library/Audio/Plug-Ins/HAL"
+for owned in "$hal"/.UR44Virtual.pkg-locked.*; do
+    [ -e "$owned" ] && /bin/rm -f "$hal/.UR44Virtual.pkg-installing.${owned##*.}"
+done
+# Restart the audio server so "UR44 Stream Mix" and "UR44 Chat Mix" appear (sound drops for a moment).
+# A failed restart does not undo the install (the plug-in loads at the next start), but it is logged.
+if /bin/launchctl kickstart -k system/com.apple.audio.coreaudiod || /usr/bin/killall coreaudiod; then
+    exit 0
+fi
+echo "EasyMacDSP: could not restart coreaudiod; restart the Mac to load the UR44 virtual devices." >&2
+/usr/bin/logger -t EasyMacDSP "could not restart coreaudiod after installing UR44Virtual.driver"
+exit 0

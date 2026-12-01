@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: EasyMacDSP version
+      description: EasyMacDSP > About EasyMacDSP, for example 1.0.0 (42).
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu > About This Mac, for example macOS 26.1.
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model
+      description: For example MacBook Air M2, Mac mini M4.
+    validations:
+      required: true
+  - type: input
+    id: interface
+    attributes:
+      label: Audio interface and firmware
+      description: For example UR44, firmware V2.12 (shown in Setup), and the Yamaha Steinberg USB driver version.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, whether the virtual devices are installed, other audio apps running (dspMixFx, DAWs, OBS).

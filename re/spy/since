@@ -1,0 +1,4 @@
+#!/bin/sh
+# usage: since <mark-text>  -> non-meter traffic after the last occurrence of the mark
+D="$(cd "$(dirname "$0")/../capture" && pwd)"
+awk -v m="$1" 'index($0,"MARK " m){buf="";on=1} on{buf=buf $0 "\n"} END{printf "%s",buf}' "$D/traffic.log" | grep -v -E "f043103e140202|AO GET" | cut -c15-${2:-230}
