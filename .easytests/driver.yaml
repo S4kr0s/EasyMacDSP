@@ -1,0 +1,10 @@
+# trigger off until the Mac mini is free for triggered runs (decision 2 in the status report)
+# Builds and self-tests the Core Audio plug-in (clang + sanitizers). Installs nothing, never touches the audio configuration.
+id: easymacdsp.driver
+name: Driver sanitizer self-test
+kind: e2e
+targets: [mac]
+setup: []
+runner: {adapter: generic, cwd: app, command: Scripts/build_driver.sh}
+shard: none
+budget: {tests: 15m}

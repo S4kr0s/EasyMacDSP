@@ -1,0 +1,10 @@
+# trigger off until the Mac mini is free for triggered runs (decision 2 in the status report)
+id: easymacdsp.package
+name: macOS package tests
+kind: unit
+targets: [mac]
+slots: ui
+setup: []
+runner: {adapter: generic, cwd: app, command: swift test --disable-xctest --xunit-output easytests.xml, junit: easytests.xml}
+shard: none
+budget: {tests: 20m}
