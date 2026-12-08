@@ -8,5 +8,5 @@ targets: [mac]
 setup: []
 runner: {adapter: generic, cwd: app, command: swift test --disable-xctest --xunit-output easytests.xml, junit: easytests.xml}
 shard: none
-budget: {tests: 20m}
+budget: {tests: 20m, test: 30s}
 deadline: 40m
