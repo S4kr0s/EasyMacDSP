@@ -500,20 +500,19 @@ import Testing
             .replacingOccurrences(of: "-t 120", with: "-t 1").replacingOccurrences(of: "-lt 1250", with: "-lt 8")
         let short = hal.deletingLastPathComponent().appendingPathComponent("preinstall-short")
         try script.write(to: short, atomically: true, encoding: .utf8)
+        // Setup stand-in: takes the lock, then says "ready" on its stdout and stays alive until the test closes its
+        // stdin, so it holds the lock for as long as preinstall's shortened waits take, whatever the machine load.
         let setup = Process()
         setup.executableURL = URL(fileURLWithPath: "/usr/bin/lockf")
-        setup.arguments = ["-k", hal.appendingPathComponent(".UR44Virtual.lock").path, "/bin/sleep", "6"]
+        setup.arguments = ["-k", hal.appendingPathComponent(".UR44Virtual.lock").path,
+                           "/bin/sh", "-c", "echo ready; exec /bin/cat >/dev/null"]
+        let ready = Pipe(), alive = Pipe()
+        setup.standardOutput = ready; setup.standardInput = alive
         try setup.run()
-        defer { setup.terminate(); removeMarks(hal) }
-        var held = false
-        for _ in 0..<80 where !held {
-            let probe = Process(); probe.executableURL = URL(fileURLWithPath: "/usr/bin/lockf")
-            probe.arguments = ["-s", "-k", "-t", "0", hal.appendingPathComponent(".UR44Virtual.lock").path, "/usr/bin/true"]
-            try probe.run(); probe.waitUntilExit()
-            held = probe.terminationStatus != 0
-            if !held { try await Task.sleep(for: .milliseconds(25)) }
-        }
-        #expect(held)
+        defer { try? alive.fileHandleForWriting.close(); setup.terminate(); removeMarks(hal) }
+        // Blocks until the holder has the lock (empty read = it died without saying so).
+        let line = String(decoding: ready.fileHandleForReading.availableData, as: UTF8.self)
+        #expect(line == "ready\n", "the lock holder did not report the lock")
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = [short.path, "pkg", "/", target.path, "/"]
