@@ -96,7 +96,7 @@ jobs:
           SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
 
       # Feed URL in the app: https://github.com/S4kr0s/EasyMacDSP/releases/latest/download/appcast.xml
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           fail_on_unmatched_files: true
