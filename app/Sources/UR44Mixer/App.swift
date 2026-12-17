@@ -1,6 +1,6 @@
+import AppKit
 import EasyKit
 import EasyUpdater
-import AppKit
 import SwiftUI
 
 @main
@@ -16,7 +16,8 @@ struct EasyMacDSPApp: App {
     @State private var midi: MIDIControl
 
     init() {
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL.applicationSupportDirectory
         let sceneRoot = AppMigration.run(support: support)
 
         _model = State(initialValue: MixerModel())
@@ -30,24 +31,37 @@ struct EasyMacDSPApp: App {
     var body: some Scene {
         Window("EasyMacDSP", id: "main") {
             ContentView()
-                .environment(model)
-                .environment(scenes)
-                .environment(rules)
-                .environment(router)
-                .environment(streams)
-                .environment(midi)
+                .environment(model).environment(scenes).environment(rules).environment(router).environment(streams).environment(midi)
                 .environment(\.locale, MetricFormat.appLocale)
                 .monospacedDigit()
+                .background(WindowVisibilityTracker { visible in
+                    model.setMainVisible(visible)
+                    streams.setWindowVisible(visible)
+                    router.setWindowVisible(visible)
+                })
                 .onAppear {
+                    model.setMainVisible(true); streams.setWindowVisible(true); router.setWindowVisible(true)
                     guard delegate.model == nil else { return }
                     delegate.configurePanel(model: model, scenes: scenes,
                                             open: { openWindow(id: "main") }, settings: { openSettings() })
-                    delegate.model = model; delegate.router = router; delegate.streams = streams; streams.mixes.forEach { $0.router = router }; midi.model = model; midi.start(); rules.model = model; rules.scenes = scenes
-                    HotKeys.shared.model = model; HotKeys.shared.apply()
+                    delegate.model = model; delegate.router = router; delegate.streams = streams
+                    delegate.midi = midi; delegate.rules = rules
+                    streams.mixes.forEach { $0.router = router }
+                    midi.model = model; rules.model = model; rules.scenes = scenes; HotKeys.shared.model = model
                     model.bindAudio(streams: streams, router: router)
-                    model.connect()
                     Snapshot.scheduleIfRequested(settings: { openSettings() }, about: { AboutWindow.show(AppInfo.about(model: model)) })
-                    if ProcessInfo.processInfo.environment["UR44_DEMO"] == nil { router.start() }
+                    // Defer hardware/MIDI/CoreAudio probing past first frame for instant startup.
+                    Task { @MainActor in
+                        await Task.yield()
+                        HotKeys.shared.apply()
+                        model.connect()
+                        midi.start()
+                        streams.refreshAllOutputs()
+                        if ProcessInfo.processInfo.environment["UR44_DEMO"] == nil { router.start() }
+                    }
+                }
+                .onDisappear {
+                    model.setMainVisible(false); streams.setWindowVisible(false); router.setWindowVisible(false)
                 }
                 .onOpenURL { URLCommands.handle($0, model: model, scenes: scenes, streams: streams) }
         }
@@ -59,9 +73,7 @@ struct EasyMacDSPApp: App {
                 CheckForUpdatesButton(delegate.updater)
             }
             CommandGroup(replacing: .help) {
-                Button("Copy Diagnostics") {
-                    Task { _ = await Diagnostics.copyToClipboard(fields: AppInfo.diagnostics(model: model)) }
-                }
+                Button("Copy Diagnostics") { Task { _ = await Diagnostics.copyToClipboard(fields: AppInfo.diagnostics(model: model)) } }
                 Link("EasyMacDSP on GitHub", destination: AppInfo.repository)
             }
             CommandGroup(replacing: .newItem) {}
@@ -82,57 +94,92 @@ struct EasyMacDSPApp: App {
     }
 }
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
-    var model: MixerModel?
-    var router: AppRouter?
-    var streams: StreamMixes?
-    /// Sparkle updater; inactive in builds without SUFeedURL and SUPublicEDKey (debug and local builds).
-    let updater = AppUpdater()
+/// Reports real window visibility (occlusion, miniaturize, close, app hide) so background windows incur 0% UI CPU.
+private struct WindowVisibilityTracker: NSViewRepresentable {
+    let onChange: @MainActor (Bool) -> Void
 
+    final class ProbeView: NSView {
+        var onChange: (@MainActor (Bool) -> Void)?
+        nonisolated(unsafe) private var tokens: [NSObjectProtocol] = []
+        private var last: Bool?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            clearObservers()
+            guard let w = window else { emit(false); return }
+            let nc = NotificationCenter.default
+            for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification, NSWindow.willCloseNotification] {
+                tokens.append(nc.addObserver(forName: name, object: w, queue: .main) { [weak self] n in
+                    let closing = n.name == NSWindow.willCloseNotification
+                    MainActor.assumeIsolated { self?.evaluate(closing: closing) }
+                })
+            }
+            for name in [NSApplication.didHideNotification, NSApplication.didUnhideNotification] {
+                tokens.append(nc.addObserver(forName: name, object: NSApp, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.evaluate(closing: false) }
+                })
+            }
+            evaluate(closing: false)
+        }
+
+        @MainActor private func evaluate(closing: Bool) {
+            guard !closing, let w = window else { emit(false); return }
+            let visible = !NSApp.isHidden && w.isVisible && !w.isMiniaturized && w.occlusionState.contains(.visible)
+            emit(visible)
+        }
+
+        @MainActor private func emit(_ visible: Bool) {
+            guard visible != last else { return }
+            last = visible; onChange?(visible)
+        }
+
+        private func clearObservers() {
+            let nc = NotificationCenter.default
+            tokens.forEach { nc.removeObserver($0) }; tokens = []
+        }
+
+        deinit { clearObservers() }
+    }
+
+    func makeNSView(context: Context) -> ProbeView { let v = ProbeView(); v.onChange = onChange; return v }
+    func updateNSView(_ v: ProbeView, context: Context) { v.onChange = onChange }
+}
+
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+    var model: MixerModel?, router: AppRouter?, streams: StreamMixes?, midi: MIDIControl?, rules: AutoRules?
+    let updater = AppUpdater()
     private var item: NSStatusItem?
     private var panel: FloatingPanelController?
 
-    func configurePanel(model: MixerModel, scenes: SceneStore,
-                                   open: @escaping () -> Void, settings: @escaping () -> Void) {
+    func configurePanel(model: MixerModel, scenes: SceneStore, open: @escaping () -> Void, settings: @escaping () -> Void) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "slider.vertical.3", accessibilityDescription: "EasyMacDSP")
-        item.button?.target = self
-        item.button?.action = #selector(togglePanel)
+        item.button?.target = self; item.button?.action = #selector(togglePanel)
         self.item = item
 
-        func present(_ action: @escaping () -> Void) {
-            panel?.close()
-            NSApp.activate(ignoringOtherApps: true)
-            action()
-        }
+        func present(_ action: @escaping () -> Void) { panel?.close(); NSApp.activate(ignoringOtherApps: true); action() }
         let controller = FloatingPanelController {
             MiniMixer(open: { present(open) }, settings: { present(settings) },
                       maxBodyHeight: max(200, (item.button?.window?.screen?.visibleFrame.height ?? 600) - 150))
-                .environment(model).environment(scenes)
-                .environment(\.locale, MetricFormat.appLocale)
+                .environment(model).environment(scenes).environment(\.locale, MetricFormat.appLocale)
         }
         controller.onSettings = { present(settings) }
+        controller.onClose = { [weak model] in model?.setMiniVisible(false) }
         panel = controller
     }
 
-    @objc private func togglePanel() {
-        if let button = item?.button { panel?.toggle(relativeTo: button) }
-    }
-
+    @objc private func togglePanel() { if let button = item?.button { panel?.toggle(relativeTo: button) } }
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         if ProcessInfo.processInfo.environment["UR44_SNAPSHOT"] == nil { NSApp.activate(ignoringOtherApps: true) }
     }
-    // The menu bar mixer keeps working after the main window is closed.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ notification: Notification) {
-        streams?.stopAll(); router?.stopAll(); model?.disconnect()
+        streams?.flushAll(); router?.flush(); midi?.flush(); rules?.flush()
+        streams?.stopAll(); router?.stopAll(); midi?.stop(); model?.disconnect()
     }
 }
 
-/// Development aid: UR44_SNAPSHOT=<path.png> renders the app's windows to PNG files after a delay
-/// (UR44_SNAPSHOT_DELAY seconds, default 2) and quits. Used to check the UI without screen access.
-/// UR44_SNAPSHOT_OPEN=setup,about also opens those windows first.
 enum Snapshot {
     @MainActor static func scheduleIfRequested(settings: () -> Void, about: () -> Void) {
         let env = ProcessInfo.processInfo.environment
@@ -142,7 +189,7 @@ enum Snapshot {
         if open.contains("setup") { settings() }
         if open.contains("about") { about() }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            for (i, w) in NSApp.windows.filter({ $0.isVisible }).enumerated() {
+            for (i, w) in NSApp.windows.filter(\.isVisible).enumerated() {
                 guard let v = w.contentView, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { continue }
                 v.cacheDisplay(in: v.bounds, to: rep)
                 let url = URL(fileURLWithPath: i == 0 ? path : path.replacingOccurrences(of: ".png", with: "-\(i).png"))

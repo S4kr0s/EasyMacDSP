@@ -1,42 +1,11 @@
-import EasyKit
 import AppKit
-import CoreAudio
 import Carbon.HIToolbox
+import CoreAudio
+import EasyKit
 import Observation
 import SwiftUI
+import Synchronization
 import UR44Kit
-
-// MARK: - Quick actions shared by the menu bar, hotkeys and URL commands
-
-extension MixerModel {
-    /// Inputs treated as "the microphone" by mic mute and push-to-talk (zero-based).
-    static var micInputs: [Int] {
-        let stored = UserDefaults.standard.array(forKey: "micInputs") as? [Int]
-        return stored ?? [0, 1]
-    }
-
-    var micMuted: Bool { Self.micInputs.allSatisfy { isMutedInAllMixes(.input($0)) } }
-
-    func setMicMuted(_ muted: Bool) {
-        for ch in Self.micInputs { setMuted(.input(ch), muted, inAllMixes: true) }
-    }
-
-    /// Lowers MIX 1's master by 20 dB and restores it again.
-    var isDimmed: Bool { UserDefaults.standard.object(forKey: "dimRestoreLevel") != nil }
-
-    func toggleDim() {
-        let d = UserDefaults.standard
-        if let restore = d.object(forKey: "dimRestoreLevel") as? Int {
-            set(.masterMixBus1Level, 0, restore); d.removeObject(forKey: "dimRestoreLevel")
-        } else {
-            let now = value(.masterMixBus1Level)
-            d.set(now, forKey: "dimRestoreLevel")
-            set(.masterMixBus1Level, 0, UR44Kit.Fader.value(dB: UR44Kit.Fader.dB(now) - 20))
-        }
-    }
-
-    func toggleLoopback() { set(.patchLoopbackMode, 0, 1 - value(.patchLoopbackMode)) }
-}
 
 // MARK: - Global hotkeys (Carbon hotkeys work system-wide without accessibility permission)
 
@@ -45,14 +14,23 @@ final class HotKeys {
     enum Action: UInt32, CaseIterable {
         case micMute = 1, pushToTalk, dim, loopback
         var title: String {
-            switch self { case .micMute: return String(localized: "Mute / unmute microphone"); case .pushToTalk: return String(localized: "Push to talk (hold)")
-                          case .dim: return String(localized: "Dim MIX 1 by 20 dB"); case .loopback: return String(localized: "Loopback on / off") }
+            switch self {
+            case .micMute: String(localized: "Mute / unmute microphone")
+            case .pushToTalk: String(localized: "Push to talk (hold)")
+            case .dim: String(localized: "Dim MIX 1 by 20 dB")
+            case .loopback: String(localized: "Loopback on / off")
+            }
         }
         var keyLabel: String {
-            switch self { case .micMute: return "⌃⌥M"; case .pushToTalk: return String(localized: "⌃⌥Space", comment: "hotkey: Control-Option-Space"); case .dim: return "⌃⌥D"; case .loopback: return "⌃⌥L" }
+            switch self {
+            case .micMute: "⌃⌥M"
+            case .pushToTalk: String(localized: "⌃⌥Space", comment: "hotkey: Control-Option-Space")
+            case .dim: "⌃⌥D"
+            case .loopback: "⌃⌥L"
+            }
         }
         var keyCode: UInt32 {
-            switch self { case .micMute: return UInt32(kVK_ANSI_M); case .pushToTalk: return UInt32(kVK_Space); case .dim: return UInt32(kVK_ANSI_D); case .loopback: return UInt32(kVK_ANSI_L) }
+            switch self { case .micMute: UInt32(kVK_ANSI_M); case .pushToTalk: UInt32(kVK_Space); case .dim: UInt32(kVK_ANSI_D); case .loopback: UInt32(kVK_ANSI_L) }
         }
     }
 
@@ -60,10 +38,10 @@ final class HotKeys {
     private var refs: [EventHotKeyRef?] = []
     private var handler: EventHandlerRef?
     weak var model: MixerModel?
-
-    var enabled: Bool { UserDefaults.standard.bool(forKey: "hotkeysEnabled") }
+    private(set) var enabled = UserDefaults.standard.bool(forKey: "hotkeysEnabled")
 
     func apply() {
+        enabled = UserDefaults.standard.bool(forKey: "hotkeysEnabled")
         for r in refs { if let r { UnregisterEventHotKey(r) } }
         refs = []
         guard enabled else { return }
@@ -73,8 +51,7 @@ final class HotKeys {
             InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
                 var id = EventHotKeyID()
                 GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-                let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed)
-                let raw = id.id
+                let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed), raw = id.id
                 DispatchQueue.main.async { MainActor.assumeIsolated { HotKeys.shared.fire(raw, pressed: pressed) } }
                 return noErr
             }, 2, &specs, nil, &handler)
@@ -97,16 +74,10 @@ final class HotKeys {
     }
 }
 
-// MARK: - URL commands (for Shortcuts, Stream Deck, scripts): open "easymacdsp://..."
+// MARK: - URL commands: easymacdsp://... (also legacy ur44mixer://...)
 
 @MainActor
 enum URLCommands {
-    /// easymacdsp://mic/mute | mic/unmute | mic/toggle
-    /// easymacdsp://dim/toggle        easymacdsp://loopback/on | off | toggle
-    /// easymacdsp://scene/<name>      easymacdsp://mix/1 | 2
-    /// easymacdsp://set/<ParamName>/<index>/<value>     e.g. set/MasterMixBus1Level/0/103
-    /// easymacdsp://stream/start | stop | status      easymacdsp://chat/start | stop | status
-    /// (status writes the state to "status.txt" next to the Scenes folder)
     static func handle(_ url: URL, model: MixerModel, scenes: SceneStore, streams: StreamMixes? = nil) {
         guard let scheme = url.scheme?.lowercased(), scheme == "easymacdsp" || scheme == "ur44mixer" else { return }
         let isStream = url.host == "stream" || url.host == "chat" || url.host == "probe"
@@ -118,29 +89,27 @@ enum URLCommands {
         case "mic":
             switch arg { case "mute": model.setMicMuted(true); case "unmute": model.setMicMuted(false); default: model.setMicMuted(!model.micMuted) }
         case "probe":
-            // Diagnostics: easymacdsp://probe/<device UID> measures that device's input level for one second.
             DeviceProbe.run(uid: arg, resultFile: scenes.directory.deletingLastPathComponent().appendingPathComponent("probe.txt"))
         case "stream", "chat":
-            guard let streams else { return }
-            let stream = streams.mixes[cmd == "chat" ? 1 : 0]
+            let idx = cmd == "chat" ? 1 : 0
+            guard let streams, idx < streams.mixes.count else { return }
+            let stream = streams.mixes[idx]
             switch arg {
             case "start": stream.start()
             case "stop": stream.stop()
             default:
-                // Diagnostics: write the stream state next to the scene files.
-                let text = "\(stream.title): devices=\(stream.outputs.map(\.name)) running=\(stream.running) level=\(stream.level) error=\(stream.error ?? "none") output=\(stream.config.outputUID) connection=\(model.connection)\n"
+                let text = "\(stream.title): devices=\(stream.outputs.map(\.name)) running=\(stream.running) level=\(stream.level) error=\(stream.error ?? "none") output=\(stream.config.outputUID) connection=\(model.connection)\n" // not shown
                 try? text.write(to: scenes.directory.deletingLastPathComponent().appendingPathComponent("status.txt"), atomically: true, encoding: .utf8)
             }
         case "dim": model.toggleDim()
         case "loopback":
             switch arg { case "on": model.set(.patchLoopbackMode, 0, 1); case "off": model.set(.patchLoopbackMode, 0, 0); default: model.toggleLoopback() }
-        case "mix": if arg == "1" || arg == "2" { model.mix = Int(arg)! - 1 }
+        case "mix": if let n = Int(arg), n == 1 || n == 2 { model.mix = n - 1 }
         case "scene":
             if let e = scenes.entries.first(where: { $0.name.caseInsensitiveCompare(arg) == .orderedSame }) { model.recall(e.values) }
         case "set":
-            // Phantom power is deliberately not scriptable.
             guard parts.count == 4, let index = Int(parts[2]), let value = Int(parts[3]),
-                  let p = Param.allCases.first(where: { paramInfo[$0.rawValue]?.name.caseInsensitiveCompare(arg) == .orderedSame }), p != .haP48VOnf else { return }
+                  let p = paramByLowerName[arg.lowercased()], p != .haP48VOnf else { return }
             model.set(p, index, value)
         default: break
         }
@@ -154,19 +123,19 @@ enum URLCommands {
 final class AutoRules {
     struct Rule: Codable, Identifiable, Equatable {
         var id = UUID()
-        var bundleID: String
-        var appName: String
-        var onLaunch: Bool          // false = when the app quits
-        var sceneName: String
+        var bundleID, appName, sceneName: String
+        var onLaunch: Bool
     }
 
-    private(set) var rules: [Rule] = []
-    private var observers: [NSObjectProtocol] = []
+    private(set) var rules: [Rule]
+    private let box: DefaultsBox<[Rule]>
+    @ObservationIgnored nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
     weak var model: MixerModel?
     weak var scenes: SceneStore?
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: "autoRules"), let r = try? JSONDecoder().decode([Rule].self, from: data) { rules = r }
+    init(defaults: UserDefaults = .standard) {
+        box = DefaultsBox(key: "autoRules", default: [], defaults: defaults)
+        rules = box.value
         let nc = NSWorkspace.shared.notificationCenter
         for (name, launch) in [(NSWorkspace.didLaunchApplicationNotification, true), (NSWorkspace.didTerminateApplicationNotification, false)] {
             observers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
@@ -176,6 +145,11 @@ final class AutoRules {
         }
     }
 
+    deinit {
+        let nc = NSWorkspace.shared.notificationCenter
+        observers.forEach { nc.removeObserver($0) }
+    }
+
     private func appEvent(_ bundleID: String?, launched: Bool) {
         guard let bundleID, let model, let scenes, model.connection == .ready else { return }
         for r in rules where r.bundleID == bundleID && r.onLaunch == launched {
@@ -183,9 +157,9 @@ final class AutoRules {
         }
     }
 
-    func add(_ rule: Rule) { rules.append(rule); persist() }
-    func remove(_ rule: Rule) { rules.removeAll { $0.id == rule.id }; persist() }
-    private func persist() { if let d = try? JSONEncoder().encode(rules) { UserDefaults.standard.set(d, forKey: "autoRules") } }
+    func add(_ rule: Rule) { rules.append(rule); box.set(rules, immediate: true) }
+    func remove(_ rule: Rule) { rules.removeAll { $0.id == rule.id }; box.set(rules, immediate: true) }
+    func flush() { box.flush() }
 }
 
 // MARK: - Menu bar mini mixer
@@ -204,15 +178,10 @@ struct MiniMixer: View {
                 VStack(alignment: .leading, spacing: EasyTokens.space2) {
                     HStack(spacing: 14) {
                         ParameterKnob(value: model.value(.masterMixBus1Level), range: 0...127, resetTo: 103,
-                             title: "MIX 1 MASTER", text: gainLabel(model.value(.masterMixBus1Level))) { model.set(.masterMixBus1Level, 0, $0) }
+                                      title: "MIX 1 MASTER", text: gainLabel(model.value(.masterMixBus1Level))) { model.set(.masterMixBus1Level, 0, $0) }
                         ParameterKnob(value: model.value(.dawSendMixBus1Level), range: 0...127, resetTo: 103,
-                             title: "COMPUTER", text: gainLabel(model.value(.dawSendMixBus1Level))) { model.set(.dawSendMixBus1Level, 0, $0) }
-                        HStack(alignment: .bottom, spacing: 3) {
-                            let l = model.meter(8), r = model.meter(9)
-                            ChannelMeter(reading: l)
-                            ChannelMeter(reading: r)
-                        }
-                        .frame(height: 70)
+                                      title: "COMPUTER", text: gainLabel(model.value(.dawSendMixBus1Level))) { model.set(.dawSendMixBus1Level, 0, $0) }
+                        HStack(alignment: .bottom, spacing: 3) { ChannelMeter(index: 8); ChannelMeter(index: 9) }.frame(height: 70)
                     }
                     HStack(spacing: 6) {
                         LEDButton(label: model.micMuted ? String(localized: "MIC MUTED") : String(localized: "MIC LIVE"), isOn: model.micMuted, help: String(localized: "Mute the microphone inputs in both mixes")) { model.setMicMuted(!model.micMuted) }
@@ -220,9 +189,7 @@ struct MiniMixer: View {
                         LEDButton(label: "LOOPBACK", isOn: model.value(.patchLoopbackMode) == 1, help: String(localized: "Loopback on/off")) { model.toggleLoopback() }
                     }
                 }
-                .padding(EasyTokens.space3)
-                .frame(maxWidth: .infinity)
-                .mixerSurface(EasyTokens.console)
+                .padding(EasyTokens.space3).frame(maxWidth: .infinity).mixerSurface(EasyTokens.console)
                 if !scenes.entries.isEmpty {
                     Divider()
                     SectionLabel(String(localized: "Scenes"))
@@ -235,12 +202,15 @@ struct MiniMixer: View {
                 Button("Connect") { model.connect() }
             }
         }
+        .onAppear { model.setMiniVisible(true) }
+        .onDisappear { model.setMiniVisible(false) }
     }
 }
 
-// MARK: - Settings for the extras (shown inside Setup)
+// MARK: - Settings for extras (shown inside Setup)
 
 struct ExtrasSettings: View {
+    private struct RunningApp: Identifiable { let id: String; let name: String }
     @Environment(SceneStore.self) private var scenes
     @Environment(AutoRules.self) private var rules
     @Environment(\.uiScale) private var s
@@ -248,6 +218,15 @@ struct ExtrasSettings: View {
     @State private var pickApp = ""
     @State private var pickScene = ""
     @State private var pickLaunch = true
+    @State private var runningApps: [RunningApp] = []
+
+    private func loadRunningApps() {
+        var seen: Set<String> = []
+        runningApps = NSWorkspace.shared.runningApplications.compactMap { a in
+            guard a.activationPolicy == .regular, let id = a.bundleIdentifier, seen.insert(id).inserted else { return nil }
+            return RunningApp(id: id, name: a.localizedName ?? id)
+        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10 * s) {
@@ -255,8 +234,10 @@ struct ExtrasSettings: View {
                 .font(.system(size: 12 * s, weight: .medium))
             if hotkeys {
                 ForEach(HotKeys.Action.allCases, id: \.rawValue) { a in
-                    HStack { Text(a.keyLabel).font(.system(size: 10.5 * s, weight: .semibold).monospaced()).frame(width: 70 * s, alignment: .leading)
-                             Text(a.title).font(.system(size: 10.5 * s)) }.foregroundStyle(EasyTokens.inkSecondary)
+                    HStack {
+                        Text(a.keyLabel).font(.system(size: 10.5 * s, weight: .semibold).monospaced()).frame(width: 70 * s, alignment: .leading)
+                        Text(a.title).font(.system(size: 10.5 * s))
+                    }.foregroundStyle(EasyTokens.inkSecondary)
                 }
             }
             Divider()
@@ -269,15 +250,13 @@ struct ExtrasSettings: View {
                     Button("Remove") { rules.remove(r) }.controlSize(.small)
                 }
             }
-            let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.bundleIdentifier != nil }
-                .sorted { ($0.localizedName ?? "") < ($1.localizedName ?? "") }
             if scenes.entries.isEmpty {
                 Text("Save a scene first to create rules.").font(.system(size: 10 * s)).foregroundStyle(EasyTokens.inkSecondary)
             } else {
                 HStack {
                     Picker("App", selection: $pickApp) {
                         Text("Choose a running app").tag("")
-                        ForEach(apps, id: \.processIdentifier) { a in Text(a.localizedName ?? a.bundleIdentifier!).tag(a.bundleIdentifier!) }
+                        ForEach(runningApps) { a in Text(a.name).tag(a.id) }
                     }.labelsHidden()
                     Picker("When", selection: $pickLaunch) { Text("opens").tag(true); Text("quits").tag(false) }.labelsHidden().fixedSize()
                     Picker("Scene", selection: $pickScene) {
@@ -285,22 +264,24 @@ struct ExtrasSettings: View {
                         ForEach(scenes.entries) { e in Text(e.name).tag(e.name) }
                     }.labelsHidden()
                     Button("Add") {
-                        let name = apps.first { $0.bundleIdentifier == pickApp }?.localizedName ?? pickApp
-                        rules.add(.init(bundleID: pickApp, appName: name, onLaunch: pickLaunch, sceneName: pickScene))
+                        let name = runningApps.first { $0.id == pickApp }?.name ?? pickApp
+                        rules.add(.init(bundleID: pickApp, appName: name, sceneName: pickScene, onLaunch: pickLaunch))
                         pickApp = ""; pickScene = ""
-                    }
-                    .disabled(pickApp.isEmpty || pickScene.isEmpty)
-                }
-                .controlSize(.small)
+                    }.disabled(pickApp.isEmpty || pickScene.isEmpty)
+                }.controlSize(.small)
             }
         }
+        .onAppear(perform: loadRunningApps)
     }
 }
 
-
-/// Measures the input level of an audio device (used to check that a virtual device loops audio back).
+/// Measures the input level of an audio device (diagnostics) using lock-free atomics.
 enum DeviceProbe {
-    final class Acc: @unchecked Sendable { var sum = 0.0; var peak: Float = 0; var frames = 0 }
+    final class Acc: Sendable {
+        let sum = AtomicDouble(0)
+        let peak = AtomicFloat(0)
+        let frames = Atomic<Int>(0)
+    }
 
     @MainActor static func run(uid: String, resultFile: URL) {
         guard let dev = CA.devices().first(where: { CA.string($0, kAudioDevicePropertyDeviceUID) == uid }) else {
@@ -308,19 +289,25 @@ enum DeviceProbe {
         }
         let acc = Acc(); var proc: AudioDeviceIOProcID?
         let st = AudioDeviceCreateIOProcIDWithBlock(&proc, dev, nil) { _, inData, _, _, _ in
+            var localSum = 0.0, localPeak: Float = 0, localFrames = 0
             for b in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inData)) {
                 guard let p = b.mData?.assumingMemoryBound(to: Float32.self) else { continue }
                 let n = Int(b.mDataByteSize) / 4
-                for i in 0..<n { acc.sum += Double(p[i] * p[i]); acc.peak = max(acc.peak, abs(p[i])) }
-                acc.frames += n
+                for i in 0..<n { let v = p[i]; localSum += Double(v * v); let a = abs(v); if a > localPeak { localPeak = a } }
+                localFrames += n
+            }
+            if localFrames > 0 {
+                acc.sum.add(localSum); acc.peak.updateMax(localPeak)
+                _ = acc.frames.wrappingAdd(localFrames, ordering: .relaxed)
             }
         }
-        guard st == noErr, let proc else { try? "probe failed (\(st))\n".write(to: resultFile, atomically: true, encoding: .utf8); return }   // not shown (diagnostics)
+        guard st == noErr, let proc else { try? "probe failed (\(st))\n".write(to: resultFile, atomically: true, encoding: .utf8); return } // not shown
         AudioDeviceStart(dev, proc)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             AudioDeviceStop(dev, proc); AudioDeviceDestroyIOProcID(dev, proc)
-            let rms = acc.frames > 0 && acc.sum > 0 ? 10 * log10(acc.sum / Double(acc.frames)) : -Double.infinity
-            let text = String(format: "uid=%@ samples=%d rms=%.1f dBFS peak=%.4f\n", uid, acc.frames, rms, acc.peak)
+            let n = acc.frames.load(ordering: .relaxed), sum = acc.sum.value, pk = acc.peak.value
+            let rms = n > 0 && sum > 0 ? 10 * log10(sum / Double(n)) : -Double.infinity
+            let text = String(format: "uid=%@ samples=%d rms=%.1f dBFS peak=%.4f\n", uid, n, rms, pk)
             try? text.write(to: resultFile, atomically: true, encoding: .utf8)
         }
     }
