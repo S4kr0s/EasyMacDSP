@@ -2,6 +2,11 @@
 
 All notable changes to EasyMacDSP. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0
+
+- Optimized audio routing with lock-free atomics, debounced defaults, hardened crash safety, and streamlined the HAL driver and app codebase.
+- Updated `EasyKit` to 1.0.1 for lower idle CPU, smaller memory footprint, and deferred updater startup.
+
 ## 1.0.0
 
 First public release, free and open source under GPL-3.0.
