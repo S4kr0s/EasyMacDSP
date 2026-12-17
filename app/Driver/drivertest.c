@@ -46,10 +46,9 @@ int main(void) {
 
     // UID translation
     for (int d = 0; d < kNumDevices; d++) {
-        CFStringRef uid = CFStringCreateWithCString(NULL, kUIDs[d], kCFStringEncodingUTF8); AudioObjectID out = 0; UInt32 got;
+        CFStringRef uid = kUIDCF[d]; AudioObjectID out = 0; UInt32 got;
         AudioObjectPropertyAddress a = { kAudioPlugInPropertyTranslateUIDToDevice, kAudioObjectPropertyScopeGlobal, 0 };
         CHECK(I->GetPropertyData(gDriverRef, kObjPlugIn, 0, &a, sizeof(uid), &uid, sizeof(out), &got, &out) == 0 && out == devID(d), "translate UID %d", d);
-        CFRelease(uid);
     }
 
     // IO: play a ramp, record it back, then check that stale audio is not replayed
@@ -96,6 +95,31 @@ int main(void) {
     CHECK(back == 96000 && fmt.mSampleRate == 96000, "rate after change %.0f / %.0f", back, fmt.mSampleRate);
     rate = 12345; CHECK(I->SetPropertyData(gDriverRef, dev, 0, &ra, 0, NULL, sizeof(rate), &rate) != 0, "bad rate accepted");
     CHECK(I->StopIO(gDriverRef, dev, 1) == 0 && I->StopIO(gDriverRef, devID(1), 1) == 0, "StopIO");
+
+    // NULL-pointer & edge-case safety
+    const AudioObjectPropertyAddress *volatile nullAddr = NULL;
+    const AudioServerPlugInIOCycleInfo *volatile nullInfo = NULL;
+    Float64 *volatile nullSample = NULL;
+    CHECK(I->QueryInterface(gDriverRef, CFUUIDGetUUIDBytes(kAudioServerPlugInDriverInterfaceUUID), NULL) == E_POINTER, "QueryInterface NULL");
+    CHECK(UR44Virtual_Create(NULL, NULL) == NULL, "Create NULL");
+    CHECK(I->HasProperty(gDriverRef, dev, 0, nullAddr) == false, "HasProperty NULL");
+    CHECK(I->DoIOOperation(gDriverRef, dev, outStreamID(0), 1, kAudioServerPlugInIOOperationWriteMix, N, nullInfo, out, NULL) == 0, "DoIO NULL info");
+    CHECK(I->GetZeroTimeStamp(gDriverRef, dev, 1, nullSample, &h0, &seed) != 0, "GetZeroTimeStamp NULL");
+    // Partial overlap (leading + trailing silence) & ring-wrap boundary read
+    CHECK(I->StartIO(gDriverRef, dev, 1) == 0, "StartIO wrap");
+    Float32 wbuf[8] = { 1, -1, 2, -2, 3, -3, 4, -4 }, rbuf[16];
+    info.mOutputTime.mSampleTime = 0;
+    I->DoIOOperation(gDriverRef, dev, outStreamID(0), 1, kAudioServerPlugInIOOperationWriteMix, 2, &info, wbuf, NULL);
+    info.mInputTime.mSampleTime = -2;
+    I->DoIOOperation(gDriverRef, dev, inStreamID(0), 1, kAudioServerPlugInIOOperationReadInput, 6, &info, rbuf, NULL);
+    CHECK(rbuf[0] == 0 && rbuf[3] == 0 && rbuf[4] == 1 && rbuf[5] == -1 && rbuf[6] == 2 && rbuf[7] == -2 && rbuf[8] == 0 && rbuf[11] == 0, "leading+trailing silence");
+    info.mOutputTime.mSampleTime = (Float64)(kRingFrames - 2);
+    I->DoIOOperation(gDriverRef, dev, outStreamID(0), 1, kAudioServerPlugInIOOperationWriteMix, 4, &info, wbuf, NULL);
+    info.mInputTime.mSampleTime = (Float64)(kRingFrames - 4);
+    I->DoIOOperation(gDriverRef, dev, inStreamID(0), 1, kAudioServerPlugInIOOperationReadInput, 8, &info, rbuf, NULL);
+    CHECK(rbuf[0] == 0 && rbuf[3] == 0 && rbuf[4] == 1 && rbuf[5] == -1 && rbuf[10] == 4 && rbuf[11] == -4 && rbuf[12] == 0 && rbuf[15] == 0, "partial wrap overlap");
+    CHECK(I->StopIO(gDriverRef, dev, 1) == 0, "StopIO wrap");
+
     printf(fails ? "%d FAILURE(S)\n" : "ALL DRIVER CHECKS PASSED\n", fails);
     return fails != 0;
 }

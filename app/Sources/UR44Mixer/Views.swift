@@ -26,9 +26,7 @@ struct ContentView: View {
                         if showEditor { EditorPanel() }
                     }
                 }
-                .padding(EasyTokens.space3)
-                .fixedSize()
-                .scaleEffect(zoom, anchor: .topLeading)
+                .padding(EasyTokens.space3).fixedSize().scaleEffect(zoom, anchor: .topLeading)
             }
         }
         .defaultScrollAnchor(.topLeading)
@@ -84,12 +82,9 @@ struct ContentView: View {
     private var firmwareNotice: some View {
         Text("This UR44 reports firmware \(model.firmware), which EasyMacDSP has not been tested with (tested: \(UR44Device.testedFirmware.sorted().joined(separator: ", "))). Controls should work, but check what you change.")
             .font(EasyTokens.body).foregroundStyle(EasyTokens.ink)
-            .padding(EasyTokens.space2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .mixerSurface(EasyTokens.surfaceCard)
+            .padding(EasyTokens.space2).frame(maxWidth: .infinity, alignment: .leading).mixerSurface(EasyTokens.surfaceCard)
     }
 
-    /// What the window shows instead of the mixer while there is no ready UR44 (nil: the mixer).
     struct EmptyState: Equatable {
         let text: String
         var retry = false
@@ -99,55 +94,43 @@ struct ContentView: View {
 
     static func emptyState(for connection: MixerModel.Connection) -> EmptyState? {
         switch connection {
-        case .ready, .demo: return nil
-        case .idle, .connecting: return EmptyState(text: String(localized: "Connecting to the UR44…"))
+        case .ready, .demo: nil
+        case .idle, .connecting: EmptyState(text: String(localized: "Connecting to the UR44…"))
         case .noDevice:
-            return EmptyState(text: String(localized: "No UR44 connected. Plug in the UR44 and switch it on: EasyMacDSP connects on its own. It needs the Yamaha Steinberg USB Driver, and dspMixFx UR44 must not be running: only one editor can control the UR44 at a time."),
-                              link: (String(localized: "Download the Yamaha Steinberg USB Driver"), AppInfo.usbDriver))
+            EmptyState(text: String(localized: "No UR44 connected. Plug in the UR44 and switch it on: EasyMacDSP connects on its own. It needs the Yamaha Steinberg USB Driver, and dspMixFx UR44 must not be running: only one editor can control the UR44 at a time."),
+                       link: (String(localized: "Download the Yamaha Steinberg USB Driver"), AppInfo.usbDriver))
         case .unsupported(let name):
-            return EmptyState(text: String(localized: "\(name) is not supported. EasyMacDSP works only with the original Steinberg UR44 and sends nothing to other models."))
-        case .failed(let why): return EmptyState(text: why, retry: true)
+            EmptyState(text: String(localized: "\(name) is not supported. EasyMacDSP works only with the original Steinberg UR44 and sends nothing to other models."))
+        case .failed(let why): EmptyState(text: why, retry: true)
         }
     }
-
 }
 
-/// The message shown instead of the mixer (no device, connecting, failed), with its link and Try again button.
 struct EmptyStateView: View {
     let state: ContentView.EmptyState
     let retry: () -> Void
-
     var body: some View {
         VStack(spacing: EasyTokens.space3) {
             Text(state.text).font(EasyTokens.body).multilineTextAlignment(.center).frame(maxWidth: 500)
             if let link = state.link { Link(link.title, destination: link.url) }
             if state.retry { Button("Try again", action: retry) }
-        }
-        .frame(width: 680, height: 300)
-        .mixerSurface(EasyTokens.surfaceCard)
+        }.frame(width: 680, height: 300).mixerSurface(EasyTokens.surfaceCard)
     }
 }
 
 // MARK: - Mixer surface
 
-private let stripWidth: CGFloat = 84
-private let faderHeight: CGFloat = 178
-/// Space the input strips use for preamp buttons, insert badge and the reverb knob, so bus strips line up.
-private let busTopGap: CGFloat = 134
+private let stripWidth: CGFloat = 84, faderHeight: CGFloat = 178, busTopGap: CGFloat = 134
 
 struct MixerSurface: View {
-    @Environment(MixerModel.self) private var model
     @Environment(\.uiScale) private var s
-
     var body: some View {
         HStack(alignment: .top, spacing: 8 * s) {
             ForEach(0..<3, id: \.self) { pair in
                 VStack(spacing: 4 * s) {
                     PairHeader(pair: pair)
                     HStack(alignment: .top, spacing: 0) { InputStrip(ch: pair * 2); InputStrip(ch: pair * 2 + 1) }
-                }
-                .padding(6 * s)
-                .mixerSurface(EasyTokens.console)
+                }.padding(6 * s).mixerSurface(EasyTokens.console)
             }
             DAWStrip().padding(6 * s).mixerSurface(EasyTokens.console)
             MasterSection().padding(6 * s).mixerSurface(EasyTokens.console)
@@ -160,9 +143,10 @@ struct PairHeader: View {
     let pair: Int
     var body: some View {
         let linked = model.isLinked(pair * 2)
-        EasyKit.ToggleButton(linked ? String(localized: "Stereo") : String(localized: "Mono"), isOn: Binding(
-            get: { linked }, set: { model.setPairLinked(pair, $0) }))
-        .help(linked ? String(localized: "Inputs \(pair * 2 + 1)/\(pair * 2 + 2) are a stereo pair. Click to unlink.") : String(localized: "Inputs \(pair * 2 + 1)/\(pair * 2 + 2) are independent. Click to link as stereo."))
+        EasyKit.ToggleButton(linked ? String(localized: "Stereo") : String(localized: "Mono"),
+                             isOn: Binding(get: { linked }, set: { model.setPairLinked(pair, $0) }))
+            .help(linked ? String(localized: "Inputs \(pair * 2 + 1)/\(pair * 2 + 2) are a stereo pair. Click to unlink.")
+                         : String(localized: "Inputs \(pair * 2 + 1)/\(pair * 2 + 2) are independent. Click to link as stereo."))
     }
 }
 
@@ -174,14 +158,11 @@ struct InputStrip: View {
     var body: some View {
         let src = Source.input(ch)
         VStack(spacing: 5 * s) {
-            // preamp
             HStack(spacing: 3 * s) {
                 if ch < 4 {
                     let first = ch / 2 * 2 + 1
-                    EasyKit.ToggleButton("48V", isOn: Binding(
-                        get: { model.value(.haP48VOnf, ch / 2) == 1 },
-                        set: { model.set(.haP48VOnf, ch / 2, $0 ? 1 : 0) }),
-                        hazardConfirmation: String(localized: "Enable phantom power for inputs \(first) and \(first + 1)? This can damage incompatible equipment."))
+                    EasyKit.ToggleButton("48V", isOn: Binding(get: { model.value(.haP48VOnf, ch / 2) == 1 }, set: { model.set(.haP48VOnf, ch / 2, $0 ? 1 : 0) }),
+                                         hazardConfirmation: String(localized: "Enable phantom power for inputs \(first) and \(first + 1)? This can damage incompatible equipment."))
                         .help("Phantom power for inputs \(first) and \(first + 1)")
                 } else {
                     Color.clear.frame(height: EasyTokens.controlHeight)
@@ -199,36 +180,29 @@ struct InputStrip: View {
             }
             insertBadge
             ParameterKnob(value: model.value(.chSendFxBusLevel, ch), range: 0...127, resetTo: 0,
-                 title: "REVERB", text: gainLabel(model.value(.chSendFxBusLevel, ch))) { model.setLinked(.chSendFxBusLevel, ch, $0) }
+                          title: "REVERB", text: gainLabel(model.value(.chSendFxBusLevel, ch))) { model.setLinked(.chSendFxBusLevel, ch, $0) }
             ParameterKnob(value: model.value(model.panParam(src), ch), range: -16...16, bipolar: true, resetTo: 0,
-                 title: "PAN", text: panLabel(model.value(model.panParam(src), ch))) { model.set(model.panParam(src), ch, $0) }
+                          title: "PAN", text: panLabel(model.value(model.panParam(src), ch))) { model.set(model.panParam(src), ch, $0) }
             HStack(spacing: 3 * s) {
                 LEDButton(label: "S", isOn: model.isSoloed(src), help: String(localized: "Solo in this mix")) { model.toggleSolo(src) }
-                LEDButton(label: "M", isOn: model.isMuted(src), help: model.isSilencedBySolo(src) ? String(localized: "Silent because another source is soloed") : String(localized: "Mute in this mix"),
+                LEDButton(label: "M", isOn: model.isMuted(src),
+                          help: model.isSilencedBySolo(src) ? String(localized: "Silent because another source is soloed") : String(localized: "Mute in this mix"),
                           dimmed: model.isSilencedBySolo(src)) { model.toggleMute(src) }
             }
             HStack(alignment: .bottom, spacing: 3 * s) {
-                let m = model.meter(ch)
-                ChannelMeter(reading: m)
+                ChannelMeter(index: ch)
                 HardwareFader(value: model.value(model.levelParam(src), ch)) { model.setLinked(model.levelParam(src), ch, $0) }
-            }
-            .frame(height: faderHeight * s)
-            .opacity(model.isSilencedBySolo(src) || model.isMuted(src) ? 0.55 : 1)
+            }.frame(height: faderHeight * s).opacity(model.isSilencedBySolo(src) || model.isMuted(src) ? 0.55 : 1)
 
             Button { model.selectedChannel = ch } label: {
                 Text("IN \(ch + 1)").font(.system(size: 10 * s, weight: .bold, design: .rounded))
                     .foregroundStyle(model.selectedChannel == ch ? EasyTokens.ink : EasyTokens.inkSecondary)
                     .frame(maxWidth: .infinity, minHeight: 17 * s)
                     .background(RoundedRectangle(cornerRadius: 4 * s, style: .continuous).fill(model.selectedChannel == ch ? AnyShapeStyle(EasyTokens.surfaceTile) : AnyShapeStyle(Color.clear)))
-            }
-            .buttonStyle(.plain).help("Show this input's effects in the editor")
+            }.buttonStyle(.plain).help("Show this input's effects in the editor")
         }
-        .padding(.horizontal, 3 * s)
-        .frame(width: stripWidth * s)
-        .padding(.vertical, EasyTokens.space1)
-        .overlay(RoundedRectangle(cornerRadius: EasyTokens.radiusSm)
-            .strokeBorder(model.selectedChannel == ch ? EasyTokens.accent : .clear, lineWidth: 1.5)
-            .allowsHitTesting(false))
+        .padding(.horizontal, 3 * s).frame(width: stripWidth * s).padding(.vertical, EasyTokens.space1)
+        .overlay(RoundedRectangle(cornerRadius: EasyTokens.radiusSm).strokeBorder(model.selectedChannel == ch ? EasyTokens.accent : .clear, lineWidth: 1.5).allowsHitTesting(false))
     }
 
     private var insertBadge: some View {
@@ -236,8 +210,7 @@ struct InputStrip: View {
         let label = amp ? "AMP" : (strip.number > 0 ? "STRIP \(strip.number)" : "NO FX")
         return Text(label).font(.system(size: 8 * s, weight: .bold, design: .rounded))
             .foregroundStyle(strip.number > 0 || amp ? EasyTokens.ink : EasyTokens.inkSecondary)
-            .frame(maxWidth: .infinity, minHeight: 13 * s)
-            .background(RoundedRectangle(cornerRadius: 3 * s).fill(EasyTokens.groove))
+            .frame(maxWidth: .infinity, minHeight: 13 * s).background(RoundedRectangle(cornerRadius: 3 * s).fill(EasyTokens.groove))
             .help(strip.number == 0 ? String(localized: "No insert effect") : strip.post ? String(localized: "Channel strip \(strip.number) inserted (monitor and recording)") : String(localized: "Channel strip \(strip.number) inserted (monitor only)"))
     }
 }
@@ -245,39 +218,31 @@ struct InputStrip: View {
 struct DAWStrip: View {
     @Environment(MixerModel.self) private var model
     @Environment(\.uiScale) private var s
-
     var body: some View {
         VStack(spacing: 5 * s) {
             Text(model.mix == 0 ? "MIX 1 OUT" : "MIX 2 OUT").font(.system(size: 8 * s, weight: .bold, design: .rounded)).foregroundStyle(EasyTokens.inkSecondary).frame(height: 15 * s)
                 .help(model.mix == 0 ? "What apps play to the UR44's “Mix 1 L/R” output channels arrives here" as LocalizedStringKey : "What apps play to the UR44's “Mix 2 L/R” output channels arrives here")
             Color.clear.frame(height: busTopGap * s)
             ParameterKnob(value: model.value(model.panParam(.daw)), range: -16...16, bipolar: true, resetTo: 0,
-                 title: "BALANCE", text: panLabel(model.value(model.panParam(.daw)))) { model.set(model.panParam(.daw), 0, $0) }
+                          title: "BALANCE", text: panLabel(model.value(model.panParam(.daw)))) { model.set(model.panParam(.daw), 0, $0) }
             HStack(spacing: 3 * s) {
                 LEDButton(label: "S", isOn: model.isSoloed(.daw), help: String(localized: "Solo in this mix")) { model.toggleSolo(.daw) }
                 LEDButton(label: "M", isOn: model.isMuted(.daw), help: String(localized: "Mute in this mix"), dimmed: model.isSilencedBySolo(.daw)) { model.toggleMute(.daw) }
             }
             HStack(alignment: .bottom, spacing: 3 * s) {
-                let l = model.meter(6), r = model.meter(7)
-                ChannelMeter(reading: l)
-                ChannelMeter(reading: r)
+                ChannelMeter(index: 6); ChannelMeter(index: 7)
                 HardwareFader(value: model.value(model.levelParam(.daw))) { model.set(model.levelParam(.daw), 0, $0) }
-            }
-            .frame(height: faderHeight * s)
-
+            }.frame(height: faderHeight * s)
             Text("DAW").font(.system(size: 10 * s, weight: .bold, design: .rounded)).foregroundStyle(EasyTokens.ink).frame(minHeight: 17 * s)
-        }
-        .frame(width: 72 * s)
+        }.frame(width: 72 * s)
     }
 }
 
 struct MasterSection: View {
     @Environment(MixerModel.self) private var model
     @Environment(\.uiScale) private var s
-
     var body: some View {
         HStack(alignment: .top, spacing: 8 * s) {
-            // reverb return
             VStack(spacing: 5 * s) {
                 Text("REV-X").font(.system(size: 8 * s, weight: .bold, design: .rounded)).foregroundStyle(EasyTokens.inkSecondary).frame(height: 15 * s)
                 VStack(spacing: 2 * s) {
@@ -285,37 +250,23 @@ struct MasterSection: View {
                         LEDButton(label: name, isOn: model.value(.fxRevType) == i, help: String(localized: "Reverb type")) { model.set(.fxRevType, 0, i) }
                     }
                 }
-                ParameterKnob(value: model.value(.fxRevTime), range: model.range(.fxRevTime), resetTo: 23,
-                     title: "TIME", text: model.text(.fxRevTime)) { model.set(.fxRevTime, 0, $0) }
+                ParameterKnob(value: model.value(.fxRevTime), range: model.range(.fxRevTime), resetTo: 23, title: "TIME", text: model.text(.fxRevTime)) { model.set(.fxRevTime, 0, $0) }
                 Color.clear.frame(height: 2 * s)
-                ParameterKnob(value: model.value(model.revReturn), range: 0...127, resetTo: 0,
-                     title: "RETURN", text: gainLabel(model.value(model.revReturn))) { model.set(model.revReturn, 0, $0) }
-                LEDButton(label: "REV ON", isOn: model.value(model.revOn) == 1, help: String(localized: "Reverb return into this mix")) {
-                    model.set(model.revOn, 0, 1 - model.value(model.revOn))
-                }
+                ParameterKnob(value: model.value(model.revReturn), range: 0...127, resetTo: 0, title: "RETURN", text: gainLabel(model.value(model.revReturn))) { model.set(model.revReturn, 0, $0) }
+                LEDButton(label: "REV ON", isOn: model.value(model.revOn) == 1, help: String(localized: "Reverb return into this mix")) { model.set(model.revOn, 0, 1 - model.value(model.revOn)) }
                 Spacer(minLength: 0)
-            }
-            .frame(width: 62 * s)
-            // master
+            }.frame(width: 62 * s)
             VStack(spacing: 5 * s) {
                 Text("MASTER").font(.system(size: 8 * s, weight: .bold, design: .rounded)).foregroundStyle(EasyTokens.inkSecondary).frame(height: 15 * s)
                 Color.clear.frame(height: busTopGap * s)
-                ParameterKnob(value: model.value(model.masterBal), range: -16...16, bipolar: true, resetTo: 0,
-                     title: "BALANCE", text: panLabel(model.value(model.masterBal))) { model.set(model.masterBal, 0, $0) }
-                LEDButton(label: "MUTE", isOn: model.value(model.masterOn) == 0, help: String(localized: "Mute this mix's output")) {
-                    model.set(model.masterOn, 0, 1 - model.value(model.masterOn))
-                }
+                ParameterKnob(value: model.value(model.masterBal), range: -16...16, bipolar: true, resetTo: 0, title: "BALANCE", text: panLabel(model.value(model.masterBal))) { model.set(model.masterBal, 0, $0) }
+                LEDButton(label: "MUTE", isOn: model.value(model.masterOn) == 0, help: String(localized: "Mute this mix's output")) { model.set(model.masterOn, 0, 1 - model.value(model.masterOn)) }
                 HStack(alignment: .bottom, spacing: 3 * s) {
-                    let l = model.meter(8), r = model.meter(9)
-                    ChannelMeter(reading: l)
-                    ChannelMeter(reading: r)
+                    ChannelMeter(index: 8); ChannelMeter(index: 9)
                     HardwareFader(value: model.value(model.masterLevel)) { model.set(model.masterLevel, 0, $0) }
-                }
-                .frame(height: faderHeight * s)
-
+                }.frame(height: faderHeight * s)
                 Text(model.mix == 0 ? "MIX 1" : "MIX 2").font(.system(size: 10 * s, weight: .bold, design: .rounded)).foregroundStyle(EasyTokens.ink).frame(minHeight: 17 * s)
-            }
-            .frame(width: 72 * s)
+            }.frame(width: 72 * s)
         }
     }
 }
@@ -347,12 +298,9 @@ struct SetupView: View {
                 row(String(localized: "Reverb sends taken from"), detail: String(localized: "Which mix's input sends feed REV-X.")) {
                     Segments(options: ["MIX 1", "MIX 2"], selection: model.value(.patchFxSend)) { model.set(.patchFxSend, 0, $0) }
                 }
-                Divider()
-                VirtualDevicesSettings()
-                Divider()
-                ExtrasSettings()
-                Divider()
-                MIDISettings()
+                Divider(); VirtualDevicesSettings()
+                Divider(); ExtrasSettings()
+                Divider(); MIDISettings()
                 Divider()
                 SectionLabel(String(localized: "Updates"))
                 UpdateSettings(updater)
@@ -365,20 +313,13 @@ struct SetupView: View {
                     Spacer()
                     Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
                 }
-            }
-            .padding(20 * s)
-        }
-        .frame(width: 480 * s, height: 560)
-        .background(EasyTokens.surfaceWindow)
+            }.padding(20 * s)
+        }.frame(width: 480 * s, height: 560).background(EasyTokens.surfaceWindow)
     }
 
     private func row(_ title: String, detail: String?, @ViewBuilder control: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4 * s) {
-            HStack {
-                Text(title).font(.system(size: 12 * s, weight: .medium)).foregroundStyle(EasyTokens.ink)
-                Spacer()
-                control()
-            }
+            HStack { Text(title).font(.system(size: 12 * s, weight: .medium)).foregroundStyle(EasyTokens.ink); Spacer(); control() }
             if let detail { Text(detail).font(.system(size: 10 * s)).foregroundStyle(EasyTokens.inkSecondary) }
         }
     }

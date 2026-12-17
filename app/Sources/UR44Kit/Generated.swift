@@ -2,373 +2,152 @@
 
 /// Parameter IDs of the UR44 DSP mixer (names as used inside dspMixFx).
 public enum Param: UInt16, CaseIterable, Sendable {
-    case chPairOnf = 0x00
-    case chFaderLinkOnf = 0x01
-    case chPhaseOnf = 0x02
-    case chHpfOnf = 0x03
-    case chHpfFreq = 0x04
-    case chFxInsPrePatch = 0x05
-    case chFxInsPostPatch = 0x06
-    case chSendMixBus1SoloOnf = 0x07
-    case chSendMixBus2SoloOnf = 0x08
-    case chSendMixBus1Onf = 0x09
-    case chSendMixBus2Onf = 0x0a
-    case chSendFxBusOnf = 0x0b
-    case chSendMixBus1Level = 0x0c
-    case chSendMixBus2Level = 0x0d
-    case chSendFxBusLevel = 0x0e
-    case chSendMixBus1Pan = 0x0f
-    case chSendMixBus2Pan = 0x10
-    case dawSendMixBus1SoloOnf = 0x11
-    case dawSendMixBus2SoloOnf = 0x12
-    case dawSendMixBus1Onf = 0x13
-    case dawSendMixBus2Onf = 0x14
-    case dawSendMixBus1Level = 0x15
-    case dawSendMixBus2Level = 0x16
-    case dawSendMixBus1Bal = 0x17
-    case dawSendMixBus2Bal = 0x18
-    case dawSendFxBusOnf = 0x19
-    case dawSendFxBusLevel = 0x1a
-    case dawSendFxBusBal = 0x1b
-    case masterMixBus1Onf = 0x1c
-    case masterMixBus2Onf = 0x1d
-    case masterMixBus1Level = 0x1e
-    case masterMixBus2Level = 0x1f
-    case masterMixBus1Bal = 0x20
-    case masterMixBus2Bal = 0x21
-    case patchAuxPhoneOutput = 0x22
-    case patchDawMeter = 0x23
-    case patchMasterMeter = 0x24
-    case patchLoopbackMode = 0x64
-    case patchFxSend = 0x25
-    case sysFsCode = 0x26
-    case sysSoloOnf = 0x27
-    case haP48VOnf = 0x28
-    case haInputGain = 0x29
-    case fxStereoLinkOnf = 0x2a
-    case fxCompBypass = 0x2b
-    case fxCompDrive = 0x2c
-    case fxCompAttack = 0x2d
-    case fxCompRelease = 0x2e
-    case fxCompRatio = 0x2f
-    case fxCompKnee = 0x30
-    case fxCompThreshOfst = 0x31
-    case fxCompMakeupOfst = 0x32
-    case fxCompScFreq = 0x33
-    case fxCompScGain = 0x34
-    case fxCompScQual = 0x35
-    case fxMorphValue = 0x36
-    case fxEqBypass = 0x37
-    case fxEqHsvFreq = 0x38
-    case fxEqHsvGain = 0x39
-    case fxEqMidFreq = 0x3a
-    case fxEqMidGain = 0x3b
-    case fxEqMidQual = 0x3c
-    case fxEqLsvFreq = 0x3d
-    case fxEqLsvGain = 0x3e
-    case fxEqPeqGain = 0x3f
-    case fxRevBypass = 0x40
-    case fxRevType = 0x41
-    case fxRevTime = 0x42
-    case fxRevDiff = 0x43
-    case fxRevIniDly = 0x44
-    case fxRevHpf = 0x45
-    case fxRevLpf = 0x46
-    case fxRevRoomSize = 0x47
-    case fxRevHighRatio = 0x48
-    case fxRevLowRatio = 0x49
-    case fxRevDecay = 0x4a
-    case fxRevBal = 0x4b
-    case fxRevLowFreq = 0x4c
-    case fxRevMixBus1Onf = 0x4d
-    case fxRevMixBus2Onf = 0x4e
-    case fxRevBus1Level = 0x4f
-    case fxRevBus2Level = 0x50
-    case morphSystemId = 0x51
-    case morphSystemName = 0x52
-    case morphCompAttack = 0x53
-    case morphCompRelease = 0x54
-    case morphCompRatio = 0x55
-    case morphCompKnee = 0x56
-    case morphCompThreshOfst = 0x57
-    case morphCompMakeupOfst = 0x58
-    case morphCompScFreq = 0x59
-    case morphCompScGain = 0x5a
-    case morphCompScQual = 0x5b
-    case morphEqHsvFreq = 0x5c
-    case morphEqHsvGain = 0x5d
-    case morphEqMidFreq = 0x5e
-    case morphEqMidGain = 0x5f
-    case morphEqMidQual = 0x60
-    case morphEqLsvFreq = 0x61
-    case morphEqLsvGain = 0x62
-    case morphEqPeqGain = 0x63
-    case gtrFxBypass = 0x65
-    case gtrFxType = 0x66
-    case gtrFxCleanBlend = 0x67
-    case gtrFxCleanVolume = 0x68
-    case gtrFxCleanDistortion = 0x69
-    case gtrFxCleanBass = 0x6a
-    case gtrFxCleanMiddle = 0x6b
-    case gtrFxCleanTreble = 0x6c
-    case gtrFxCleanHiTreble = 0x6d
-    case gtrFxCleanUserParam07 = 0x6e
-    case gtrFxCleanOutput = 0x6f
-    case gtrFxCleanUserParam09 = 0x70
-    case gtrFxCleanSpType = 0x71
-    case gtrFxCleanSpAir = 0x72
-    case gtrFxCleanMicPosition = 0x73
-    case gtrFxCleanChorus = 0x74
-    case gtrFxCleanVibSpeed = 0x75
-    case gtrFxCleanVibDepth = 0x76
-    case gtrFxCleanHidInput = 0x77
-    case gtrFxCleanHidMaxOut = 0x78
-    case gtrFxCrunchType = 0x79
-    case gtrFxCrunchVolume = 0x7a
-    case gtrFxCrunchUserParam02 = 0x7b
-    case gtrFxCrunchBass = 0x7c
-    case gtrFxCrunchMiddle = 0x7d
-    case gtrFxCrunchTreble = 0x7e
-    case gtrFxCrunchPresence = 0x7f
-    case gtrFxCrunchUserParam07 = 0x80
-    case gtrFxCrunchOutput = 0x81
-    case gtrFxCrunchUserParam09 = 0x82
-    case gtrFxCrunchSpType = 0x83
-    case gtrFxCrunchSpAir = 0x84
-    case gtrFxCrunchMicPosition = 0x85
-    case gtrFxCrunchUserParam13 = 0x86
-    case gtrFxCrunchUserParam14 = 0x87
-    case gtrFxCrunchUserParam15 = 0x88
-    case gtrFxCrunchHidInput = 0x89
-    case gtrFxnCrunchHidMaxOut = 0x8a
-    case gtrFxLeadSensitivity = 0x8b
-    case gtrFxLeadPreAmp = 0x8c
-    case gtrFxLeadUserParam02 = 0x8d
-    case gtrFxLeadBass = 0x8e
-    case gtrFxLeadMiddle = 0x8f
-    case gtrFxLeadTreble = 0x90
-    case gtrFxLeadPresence = 0x91
-    case gtrFxLeadMaster = 0x92
-    case gtrFxLeadOutput = 0x93
-    case gtrFxLeadUserParam09 = 0x94
-    case gtrFxLeadSpType = 0x95
-    case gtrFxLeadSpAir = 0x96
-    case gtrFxLeadMicPosition = 0x97
-    case gtrFxLeadUserParam13 = 0x98
-    case gtrFxLeadUserParam14 = 0x99
-    case gtrFxLeadUserParam15 = 0x9a
-    case gtrFxLeadHidInput = 0x9b
-    case gtrFxLeadHidMaxOut = 0x9c
-    case gtrFxDriveType = 0x9d
-    case gtrFxDriveGain = 0x9e
-    case gtrFxDriveUserParam02 = 0x9f
-    case gtrFxDriveBass = 0xa0
-    case gtrFxDriveMiddle = 0xa1
-    case gtrFxDriveTreble = 0xa2
-    case gtrFxDrivePresence = 0xa3
-    case gtrFxDriveMaster = 0xa4
-    case gtrFxDriveOutput = 0xa5
-    case gtrFxDriveUserParam09 = 0xa6
-    case gtrFxDriveSpType = 0xa7
-    case gtrFxDriveSpAir = 0xa8
-    case gtrFxDriveMicPosition = 0xa9
-    case gtrFxDriveUserParam13 = 0xaa
-    case gtrFxDriveUserParam14 = 0xab
-    case gtrFxDriveUserParam15 = 0xac
-    case gtrFxDriveHidInput = 0xad
-    case gtrFxDriveHidMaxOut = 0xae
-    case chGtrFxInsPrePatch = 0xaf
+    case chPairOnf = 0x00, chFaderLinkOnf = 0x01, chPhaseOnf = 0x02, chHpfOnf = 0x03
+    case chHpfFreq = 0x04, chFxInsPrePatch = 0x05, chFxInsPostPatch = 0x06, chSendMixBus1SoloOnf = 0x07
+    case chSendMixBus2SoloOnf = 0x08, chSendMixBus1Onf = 0x09, chSendMixBus2Onf = 0x0a, chSendFxBusOnf = 0x0b
+    case chSendMixBus1Level = 0x0c, chSendMixBus2Level = 0x0d, chSendFxBusLevel = 0x0e, chSendMixBus1Pan = 0x0f
+    case chSendMixBus2Pan = 0x10, dawSendMixBus1SoloOnf = 0x11, dawSendMixBus2SoloOnf = 0x12, dawSendMixBus1Onf = 0x13
+    case dawSendMixBus2Onf = 0x14, dawSendMixBus1Level = 0x15, dawSendMixBus2Level = 0x16, dawSendMixBus1Bal = 0x17
+    case dawSendMixBus2Bal = 0x18, dawSendFxBusOnf = 0x19, dawSendFxBusLevel = 0x1a, dawSendFxBusBal = 0x1b
+    case masterMixBus1Onf = 0x1c, masterMixBus2Onf = 0x1d, masterMixBus1Level = 0x1e, masterMixBus2Level = 0x1f
+    case masterMixBus1Bal = 0x20, masterMixBus2Bal = 0x21, patchAuxPhoneOutput = 0x22, patchDawMeter = 0x23
+    case patchMasterMeter = 0x24, patchLoopbackMode = 0x64, patchFxSend = 0x25, sysFsCode = 0x26
+    case sysSoloOnf = 0x27, haP48VOnf = 0x28, haInputGain = 0x29, fxStereoLinkOnf = 0x2a
+    case fxCompBypass = 0x2b, fxCompDrive = 0x2c, fxCompAttack = 0x2d, fxCompRelease = 0x2e
+    case fxCompRatio = 0x2f, fxCompKnee = 0x30, fxCompThreshOfst = 0x31, fxCompMakeupOfst = 0x32
+    case fxCompScFreq = 0x33, fxCompScGain = 0x34, fxCompScQual = 0x35, fxMorphValue = 0x36
+    case fxEqBypass = 0x37, fxEqHsvFreq = 0x38, fxEqHsvGain = 0x39, fxEqMidFreq = 0x3a
+    case fxEqMidGain = 0x3b, fxEqMidQual = 0x3c, fxEqLsvFreq = 0x3d, fxEqLsvGain = 0x3e
+    case fxEqPeqGain = 0x3f, fxRevBypass = 0x40, fxRevType = 0x41, fxRevTime = 0x42
+    case fxRevDiff = 0x43, fxRevIniDly = 0x44, fxRevHpf = 0x45, fxRevLpf = 0x46
+    case fxRevRoomSize = 0x47, fxRevHighRatio = 0x48, fxRevLowRatio = 0x49, fxRevDecay = 0x4a
+    case fxRevBal = 0x4b, fxRevLowFreq = 0x4c, fxRevMixBus1Onf = 0x4d, fxRevMixBus2Onf = 0x4e
+    case fxRevBus1Level = 0x4f, fxRevBus2Level = 0x50, morphSystemId = 0x51, morphSystemName = 0x52
+    case morphCompAttack = 0x53, morphCompRelease = 0x54, morphCompRatio = 0x55, morphCompKnee = 0x56
+    case morphCompThreshOfst = 0x57, morphCompMakeupOfst = 0x58, morphCompScFreq = 0x59, morphCompScGain = 0x5a
+    case morphCompScQual = 0x5b, morphEqHsvFreq = 0x5c, morphEqHsvGain = 0x5d, morphEqMidFreq = 0x5e
+    case morphEqMidGain = 0x5f, morphEqMidQual = 0x60, morphEqLsvFreq = 0x61, morphEqLsvGain = 0x62
+    case morphEqPeqGain = 0x63, gtrFxBypass = 0x65, gtrFxType = 0x66, gtrFxCleanBlend = 0x67
+    case gtrFxCleanVolume = 0x68, gtrFxCleanDistortion = 0x69, gtrFxCleanBass = 0x6a, gtrFxCleanMiddle = 0x6b
+    case gtrFxCleanTreble = 0x6c, gtrFxCleanHiTreble = 0x6d, gtrFxCleanUserParam07 = 0x6e, gtrFxCleanOutput = 0x6f
+    case gtrFxCleanUserParam09 = 0x70, gtrFxCleanSpType = 0x71, gtrFxCleanSpAir = 0x72, gtrFxCleanMicPosition = 0x73
+    case gtrFxCleanChorus = 0x74, gtrFxCleanVibSpeed = 0x75, gtrFxCleanVibDepth = 0x76, gtrFxCleanHidInput = 0x77
+    case gtrFxCleanHidMaxOut = 0x78, gtrFxCrunchType = 0x79, gtrFxCrunchVolume = 0x7a, gtrFxCrunchUserParam02 = 0x7b
+    case gtrFxCrunchBass = 0x7c, gtrFxCrunchMiddle = 0x7d, gtrFxCrunchTreble = 0x7e, gtrFxCrunchPresence = 0x7f
+    case gtrFxCrunchUserParam07 = 0x80, gtrFxCrunchOutput = 0x81, gtrFxCrunchUserParam09 = 0x82, gtrFxCrunchSpType = 0x83
+    case gtrFxCrunchSpAir = 0x84, gtrFxCrunchMicPosition = 0x85, gtrFxCrunchUserParam13 = 0x86, gtrFxCrunchUserParam14 = 0x87
+    case gtrFxCrunchUserParam15 = 0x88, gtrFxCrunchHidInput = 0x89, gtrFxnCrunchHidMaxOut = 0x8a, gtrFxLeadSensitivity = 0x8b
+    case gtrFxLeadPreAmp = 0x8c, gtrFxLeadUserParam02 = 0x8d, gtrFxLeadBass = 0x8e, gtrFxLeadMiddle = 0x8f
+    case gtrFxLeadTreble = 0x90, gtrFxLeadPresence = 0x91, gtrFxLeadMaster = 0x92, gtrFxLeadOutput = 0x93
+    case gtrFxLeadUserParam09 = 0x94, gtrFxLeadSpType = 0x95, gtrFxLeadSpAir = 0x96, gtrFxLeadMicPosition = 0x97
+    case gtrFxLeadUserParam13 = 0x98, gtrFxLeadUserParam14 = 0x99, gtrFxLeadUserParam15 = 0x9a, gtrFxLeadHidInput = 0x9b
+    case gtrFxLeadHidMaxOut = 0x9c, gtrFxDriveType = 0x9d, gtrFxDriveGain = 0x9e, gtrFxDriveUserParam02 = 0x9f
+    case gtrFxDriveBass = 0xa0, gtrFxDriveMiddle = 0xa1, gtrFxDriveTreble = 0xa2, gtrFxDrivePresence = 0xa3
+    case gtrFxDriveMaster = 0xa4, gtrFxDriveOutput = 0xa5, gtrFxDriveUserParam09 = 0xa6, gtrFxDriveSpType = 0xa7
+    case gtrFxDriveSpAir = 0xa8, gtrFxDriveMicPosition = 0xa9, gtrFxDriveUserParam13 = 0xaa, gtrFxDriveUserParam14 = 0xab
+    case gtrFxDriveUserParam15 = 0xac, gtrFxDriveHidInput = 0xad, gtrFxDriveHidMaxOut = 0xae, chGtrFxInsPrePatch = 0xaf
     case chGtrFxInsPostPatch = 0xb0
 }
 
 public struct ParamInfo: Sendable { public let name: String; public let min: Int; public let max: Int; public let defaultValue: Int }
 
 public let paramInfo: [UInt16: ParamInfo] = [
-    0x00: ParamInfo(name: "ChPairOnf", min: 0, max: 1, defaultValue: 0),
-    0x01: ParamInfo(name: "ChFaderLinkOnf", min: 0, max: 1, defaultValue: 1),
-    0x02: ParamInfo(name: "ChPhaseOnf", min: 0, max: 1, defaultValue: 0),
-    0x03: ParamInfo(name: "ChHpfOnf", min: 0, max: 1, defaultValue: 0),
-    0x04: ParamInfo(name: "ChHpfFreq", min: 0, max: 4, defaultValue: 2),
-    0x05: ParamInfo(name: "ChFxInsPrePatch", min: 0, max: 4, defaultValue: 0),
-    0x06: ParamInfo(name: "ChFxInsPostPatch", min: 0, max: 4, defaultValue: 0),
-    0x07: ParamInfo(name: "ChSendMixBus1SoloOnf", min: 0, max: 1, defaultValue: 0),
-    0x08: ParamInfo(name: "ChSendMixBus2SoloOnf", min: 0, max: 1, defaultValue: 0),
-    0x09: ParamInfo(name: "ChSendMixBus1Onf", min: 0, max: 1, defaultValue: 1),
-    0x0a: ParamInfo(name: "ChSendMixBus2Onf", min: 0, max: 1, defaultValue: 1),
-    0x0b: ParamInfo(name: "ChSendFxBusOnf", min: 0, max: 1, defaultValue: 1),
-    0x0c: ParamInfo(name: "ChSendMixBus1Level", min: 0, max: 127, defaultValue: 103),
-    0x0d: ParamInfo(name: "ChSendMixBus2Level", min: 0, max: 127, defaultValue: 103),
-    0x0e: ParamInfo(name: "ChSendFxBusLevel", min: 0, max: 127, defaultValue: 0),
-    0x0f: ParamInfo(name: "ChSendMixBus1Pan", min: -16, max: 16, defaultValue: 0),
-    0x10: ParamInfo(name: "ChSendMixBus2Pan", min: -16, max: 16, defaultValue: 0),
-    0x11: ParamInfo(name: "DawSendMixBus1SoloOnf", min: 0, max: 1, defaultValue: 0),
-    0x12: ParamInfo(name: "DawSendMixBus2SoloOnf", min: 0, max: 1, defaultValue: 0),
-    0x13: ParamInfo(name: "DawSendMixBus1Onf", min: 0, max: 1, defaultValue: 1),
-    0x14: ParamInfo(name: "DawSendMixBus2Onf", min: 0, max: 1, defaultValue: 1),
-    0x15: ParamInfo(name: "DawSendMixBus1Level", min: 0, max: 127, defaultValue: 103),
-    0x16: ParamInfo(name: "DawSendMixBus2Level", min: 0, max: 127, defaultValue: 103),
-    0x17: ParamInfo(name: "DawSendMixBus1Bal", min: -16, max: 16, defaultValue: 0),
-    0x18: ParamInfo(name: "DawSendMixBus2Bal", min: -16, max: 16, defaultValue: 0),
-    0x19: ParamInfo(name: "DawSendFxBusOnf", min: 0, max: 1, defaultValue: 1),
-    0x1a: ParamInfo(name: "DawSendFxBusLevel", min: 0, max: 127, defaultValue: 0),
-    0x1b: ParamInfo(name: "DawSendFxBusBal", min: -16, max: 16, defaultValue: 0),
-    0x1c: ParamInfo(name: "MasterMixBus1Onf", min: 0, max: 1, defaultValue: 1),
-    0x1d: ParamInfo(name: "MasterMixBus2Onf", min: 0, max: 1, defaultValue: 1),
-    0x1e: ParamInfo(name: "MasterMixBus1Level", min: 0, max: 127, defaultValue: 103),
-    0x1f: ParamInfo(name: "MasterMixBus2Level", min: 0, max: 127, defaultValue: 103),
-    0x20: ParamInfo(name: "MasterMixBus1Bal", min: -16, max: 16, defaultValue: 0),
-    0x21: ParamInfo(name: "MasterMixBus2Bal", min: -16, max: 16, defaultValue: 0),
-    0x22: ParamInfo(name: "PatchAuxPhoneOutput", min: 0, max: 1, defaultValue: 0),
-    0x23: ParamInfo(name: "PatchDawMeter", min: 0, max: 1, defaultValue: 0),
-    0x24: ParamInfo(name: "PatchMasterMeter", min: 0, max: 1, defaultValue: 0),
-    0x64: ParamInfo(name: "PatchLoopbackMode", min: 0, max: 1, defaultValue: 0),
-    0x25: ParamInfo(name: "PatchFxSend", min: 0, max: 1, defaultValue: 0),
-    0x26: ParamInfo(name: "SysFsCode", min: 0, max: 5, defaultValue: 0),
-    0x27: ParamInfo(name: "SysSoloOnf", min: 0, max: 1, defaultValue: 0),
-    0x28: ParamInfo(name: "HaP48VOnf", min: 0, max: 1, defaultValue: 0),
-    0x29: ParamInfo(name: "HaInputGain", min: 0, max: 1, defaultValue: 1),
-    0x2a: ParamInfo(name: "FxStereoLinkOnf", min: 0, max: 1, defaultValue: 0),
-    0x2b: ParamInfo(name: "FxCompBypass", min: 0, max: 1, defaultValue: 0),
-    0x2c: ParamInfo(name: "FxCompDrive", min: 0, max: 200, defaultValue: 100),
-    0x2d: ParamInfo(name: "FxCompAttack", min: 57, max: 283, defaultValue: 57),
-    0x2e: ParamInfo(name: "FxCompRelease", min: 24, max: 300, defaultValue: 24),
-    0x2f: ParamInfo(name: "FxCompRatio", min: 0, max: 120, defaultValue: 0),
-    0x30: ParamInfo(name: "FxCompKnee", min: 0, max: 2, defaultValue: 0),
-    0x31: ParamInfo(name: "FxCompThreshOfst", min: 0, max: 200, defaultValue: 0),
-    0x32: ParamInfo(name: "FxCompMakeupOfst", min: 0, max: 200, defaultValue: 0),
-    0x33: ParamInfo(name: "FxCompScFreq", min: 4, max: 124, defaultValue: 4),
-    0x34: ParamInfo(name: "FxCompScGain", min: 0, max: 360, defaultValue: 180),
-    0x35: ParamInfo(name: "FxCompScQual", min: 0, max: 60, defaultValue: 0),
-    0x36: ParamInfo(name: "FxMorphValue", min: 0, max: 120, defaultValue: 0),
-    0x37: ParamInfo(name: "FxEqBypass", min: 0, max: 1, defaultValue: 0),
-    0x38: ParamInfo(name: "FxEqHsvFreq", min: 60, max: 124, defaultValue: 60),
-    0x39: ParamInfo(name: "FxEqHsvGain", min: 0, max: 360, defaultValue: 180),
-    0x3a: ParamInfo(name: "FxEqMidFreq", min: 4, max: 124, defaultValue: 4),
-    0x3b: ParamInfo(name: "FxEqMidGain", min: 0, max: 360, defaultValue: 180),
-    0x3c: ParamInfo(name: "FxEqMidQual", min: 0, max: 60, defaultValue: 0),
-    0x3d: ParamInfo(name: "FxEqLsvFreq", min: 4, max: 72, defaultValue: 4),
-    0x3e: ParamInfo(name: "FxEqLsvGain", min: 0, max: 360, defaultValue: 180),
-    0x3f: ParamInfo(name: "FxEqPeqGain", min: 0, max: 360, defaultValue: 180),
-    0x40: ParamInfo(name: "FxRevBypass", min: 0, max: 1, defaultValue: 0),
-    0x41: ParamInfo(name: "FxRevType", min: 0, max: 2, defaultValue: 0),
-    0x42: ParamInfo(name: "FxRevTime", min: 0, max: 69, defaultValue: 23),
-    0x43: ParamInfo(name: "FxRevDiff", min: 0, max: 10, defaultValue: 10),
-    0x44: ParamInfo(name: "FxRevIniDly", min: 0, max: 127, defaultValue: 2),
-    0x45: ParamInfo(name: "FxRevHpf", min: 0, max: 52, defaultValue: 4),
-    0x46: ParamInfo(name: "FxRevLpf", min: 34, max: 60, defaultValue: 50),
-    0x47: ParamInfo(name: "FxRevRoomSize", min: 0, max: 31, defaultValue: 29),
-    0x48: ParamInfo(name: "FxRevHighRatio", min: 1, max: 10, defaultValue: 8),
-    0x49: ParamInfo(name: "FxRevLowRatio", min: 1, max: 14, defaultValue: 12),
-    0x4a: ParamInfo(name: "FxRevDecay", min: 0, max: 63, defaultValue: 27),
-    0x4b: ParamInfo(name: "FxRevBal", min: 1, max: 127, defaultValue: 127),
-    0x4c: ParamInfo(name: "FxRevLowFreq", min: 1, max: 59, defaultValue: 32),
-    0x4d: ParamInfo(name: "FxRevMixBus1Onf", min: 0, max: 1, defaultValue: 1),
-    0x4e: ParamInfo(name: "FxRevMixBus2Onf", min: 0, max: 1, defaultValue: 1),
-    0x4f: ParamInfo(name: "FxRevBus1Level", min: 0, max: 127, defaultValue: 103),
-    0x50: ParamInfo(name: "FxRevBus2Level", min: 0, max: 127, defaultValue: 103),
-    0x51: ParamInfo(name: "MorphSystemId", min: 0, max: 255, defaultValue: 0),
-    0x52: ParamInfo(name: "MorphSystemName", min: 0, max: 255, defaultValue: 0),
-    0x53: ParamInfo(name: "MorphCompAttack", min: 57, max: 283, defaultValue: 57),
-    0x54: ParamInfo(name: "MorphCompRelease", min: 24, max: 300, defaultValue: 24),
-    0x55: ParamInfo(name: "MorphCompRatio", min: 0, max: 120, defaultValue: 0),
-    0x56: ParamInfo(name: "MorphCompKnee", min: 0, max: 2, defaultValue: 0),
-    0x57: ParamInfo(name: "MorphCompThreshOfst", min: 0, max: 200, defaultValue: 0),
-    0x58: ParamInfo(name: "MorphCompMakeupOfst", min: 0, max: 200, defaultValue: 0),
-    0x59: ParamInfo(name: "MorphCompScFreq", min: 4, max: 124, defaultValue: 4),
-    0x5a: ParamInfo(name: "MorphCompScGain", min: 0, max: 360, defaultValue: 180),
-    0x5b: ParamInfo(name: "MorphCompScQual", min: 0, max: 60, defaultValue: 0),
-    0x5c: ParamInfo(name: "MorphEqHsvFreq", min: 60, max: 124, defaultValue: 60),
-    0x5d: ParamInfo(name: "MorphEqHsvGain", min: 0, max: 360, defaultValue: 180),
-    0x5e: ParamInfo(name: "MorphEqMidFreq", min: 4, max: 124, defaultValue: 4),
-    0x5f: ParamInfo(name: "MorphEqMidGain", min: 0, max: 360, defaultValue: 180),
-    0x60: ParamInfo(name: "MorphEqMidQual", min: 0, max: 60, defaultValue: 0),
-    0x61: ParamInfo(name: "MorphEqLsvFreq", min: 4, max: 72, defaultValue: 4),
-    0x62: ParamInfo(name: "MorphEqLsvGain", min: 0, max: 360, defaultValue: 180),
-    0x63: ParamInfo(name: "MorphEqPeqGain", min: 0, max: 360, defaultValue: 180),
-    0x65: ParamInfo(name: "GtrFxBypass", min: 0, max: 1, defaultValue: 0),
-    0x66: ParamInfo(name: "GtrFxType", min: 0, max: 3, defaultValue: 0),
-    0x67: ParamInfo(name: "GtrFxCleanBlend", min: 0, max: 100, defaultValue: 50),
-    0x68: ParamInfo(name: "GtrFxCleanVolume", min: 0, max: 100, defaultValue: 19),
-    0x69: ParamInfo(name: "GtrFxCleanDistortion", min: 0, max: 100, defaultValue: 0),
-    0x6a: ParamInfo(name: "GtrFxCleanBass", min: 0, max: 100, defaultValue: 61),
-    0x6b: ParamInfo(name: "GtrFxCleanMiddle", min: 0, max: 100, defaultValue: 50),
-    0x6c: ParamInfo(name: "GtrFxCleanTreble", min: 0, max: 100, defaultValue: 40),
-    0x6d: ParamInfo(name: "GtrFxCleanHiTreble", min: 0, max: 100, defaultValue: 30),
-    0x6e: ParamInfo(name: "GtrFxCleanUserParam07", min: 0, max: 100, defaultValue: 0),
-    0x6f: ParamInfo(name: "GtrFxCleanOutput", min: 0, max: 127, defaultValue: 64),
-    0x70: ParamInfo(name: "GtrFxCleanUserParam09", min: 0, max: 0, defaultValue: 0),
-    0x71: ParamInfo(name: "GtrFxCleanSpType", min: 0, max: 10, defaultValue: 8),
-    0x72: ParamInfo(name: "GtrFxCleanSpAir", min: 0, max: 2, defaultValue: 2),
-    0x73: ParamInfo(name: "GtrFxCleanMicPosition", min: 0, max: 1, defaultValue: 0),
-    0x74: ParamInfo(name: "GtrFxCleanChorus", min: 0, max: 2, defaultValue: 1),
-    0x75: ParamInfo(name: "GtrFxCleanVibSpeed", min: 0, max: 100, defaultValue: 50),
-    0x76: ParamInfo(name: "GtrFxCleanVibDepth", min: 0, max: 100, defaultValue: 50),
-    0x77: ParamInfo(name: "GtrFxCleanHidInput", min: 40, max: 88, defaultValue: 64),
-    0x78: ParamInfo(name: "GtrFxCleanHidMaxOut", min: 34, max: 64, defaultValue: 64),
-    0x79: ParamInfo(name: "GtrFxCrunchType", min: 0, max: 1, defaultValue: 1),
-    0x7a: ParamInfo(name: "GtrFxCrunchVolume", min: 0, max: 100, defaultValue: 46),
-    0x7b: ParamInfo(name: "GtrFxCrunchUserParam02", min: 0, max: 100, defaultValue: 0),
-    0x7c: ParamInfo(name: "GtrFxCrunchBass", min: 0, max: 100, defaultValue: 47),
-    0x7d: ParamInfo(name: "GtrFxCrunchMiddle", min: 0, max: 100, defaultValue: 70),
-    0x7e: ParamInfo(name: "GtrFxCrunchTreble", min: 0, max: 100, defaultValue: 53),
-    0x7f: ParamInfo(name: "GtrFxCrunchPresence", min: 0, max: 100, defaultValue: 28),
-    0x80: ParamInfo(name: "GtrFxCrunchUserParam07", min: 0, max: 100, defaultValue: 0),
-    0x81: ParamInfo(name: "GtrFxCrunchOutput", min: 0, max: 127, defaultValue: 47),
-    0x82: ParamInfo(name: "GtrFxCrunchUserParam09", min: 0, max: 0, defaultValue: 0),
-    0x83: ParamInfo(name: "GtrFxCrunchSpType", min: 0, max: 10, defaultValue: 4),
-    0x84: ParamInfo(name: "GtrFxCrunchSpAir", min: 0, max: 2, defaultValue: 2),
-    0x85: ParamInfo(name: "GtrFxCrunchMicPosition", min: 0, max: 1, defaultValue: 0),
-    0x86: ParamInfo(name: "GtrFxCrunchUserParam13", min: 0, max: 2, defaultValue: 0),
-    0x87: ParamInfo(name: "GtrFxCrunchUserParam14", min: 0, max: 100, defaultValue: 0),
-    0x88: ParamInfo(name: "GtrFxCrunchUserParam15", min: 0, max: 100, defaultValue: 0),
-    0x89: ParamInfo(name: "GtrFxCrunchHidInput", min: 40, max: 88, defaultValue: 64),
-    0x8a: ParamInfo(name: "GtrFxnCrunchHidMaxOut", min: 34, max: 64, defaultValue: 64),
-    0x8b: ParamInfo(name: "GtrFxLeadSensitivity", min: 0, max: 1, defaultValue: 0),
-    0x8c: ParamInfo(name: "GtrFxLeadPreAmp", min: 0, max: 100, defaultValue: 100),
-    0x8d: ParamInfo(name: "GtrFxLeadUserParam02", min: 0, max: 100, defaultValue: 0),
-    0x8e: ParamInfo(name: "GtrFxLeadBass", min: 0, max: 100, defaultValue: 66),
-    0x8f: ParamInfo(name: "GtrFxLeadMiddle", min: 0, max: 100, defaultValue: 80),
-    0x90: ParamInfo(name: "GtrFxLeadTreble", min: 0, max: 100, defaultValue: 30),
-    0x91: ParamInfo(name: "GtrFxLeadPresence", min: 0, max: 100, defaultValue: 29),
-    0x92: ParamInfo(name: "GtrFxLeadMaster", min: 0, max: 100, defaultValue: 49),
-    0x93: ParamInfo(name: "GtrFxLeadOutput", min: 0, max: 127, defaultValue: 42),
-    0x94: ParamInfo(name: "GtrFxLeadUserParam09", min: 0, max: 0, defaultValue: 0),
-    0x95: ParamInfo(name: "GtrFxLeadSpType", min: 0, max: 10, defaultValue: 1),
-    0x96: ParamInfo(name: "GtrFxLeadSpAir", min: 0, max: 2, defaultValue: 2),
-    0x97: ParamInfo(name: "GtrFxLeadMicPosition", min: 0, max: 1, defaultValue: 0),
-    0x98: ParamInfo(name: "GtrFxLeadUserParam13", min: 0, max: 2, defaultValue: 0),
-    0x99: ParamInfo(name: "GtrFxLeadUserParam14", min: 0, max: 100, defaultValue: 0),
-    0x9a: ParamInfo(name: "GtrFxLeadUserParam15", min: 0, max: 100, defaultValue: 0),
-    0x9b: ParamInfo(name: "GtrFxLeadHidInput", min: 40, max: 88, defaultValue: 64),
-    0x9c: ParamInfo(name: "GtrFxLeadHidMaxOut", min: 34, max: 64, defaultValue: 64),
-    0x9d: ParamInfo(name: "GtrFxDriveType", min: 0, max: 5, defaultValue: 3),
-    0x9e: ParamInfo(name: "GtrFxDriveGain", min: 0, max: 100, defaultValue: 75),
-    0x9f: ParamInfo(name: "GtrFxDriveUserParam02", min: 0, max: 100, defaultValue: 0),
-    0xa0: ParamInfo(name: "GtrFxDriveBass", min: 0, max: 100, defaultValue: 40),
-    0xa1: ParamInfo(name: "GtrFxDriveMiddle", min: 0, max: 100, defaultValue: 50),
-    0xa2: ParamInfo(name: "GtrFxDriveTreble", min: 0, max: 100, defaultValue: 80),
-    0xa3: ParamInfo(name: "GtrFxDrivePresence", min: 0, max: 100, defaultValue: 90),
-    0xa4: ParamInfo(name: "GtrFxDriveMaster", min: 0, max: 100, defaultValue: 40),
-    0xa5: ParamInfo(name: "GtrFxDriveOutput", min: 0, max: 127, defaultValue: 43),
-    0xa6: ParamInfo(name: "GtrFxDriveUserParam09", min: 0, max: 0, defaultValue: 0),
-    0xa7: ParamInfo(name: "GtrFxDriveSpType", min: 0, max: 10, defaultValue: 6),
-    0xa8: ParamInfo(name: "GtrFxDriveSpAir", min: 0, max: 2, defaultValue: 2),
-    0xa9: ParamInfo(name: "GtrFxDriveMicPosition", min: 0, max: 1, defaultValue: 0),
-    0xaa: ParamInfo(name: "GtrFxDriveUserParam13", min: 0, max: 2, defaultValue: 0),
-    0xab: ParamInfo(name: "GtrFxDriveUserParam14", min: 0, max: 100, defaultValue: 0),
-    0xac: ParamInfo(name: "GtrFxDriveUserParam15", min: 0, max: 100, defaultValue: 0),
-    0xad: ParamInfo(name: "GtrFxDriveHidInput", min: 40, max: 88, defaultValue: 64),
-    0xae: ParamInfo(name: "GtrFxDriveHidMaxOut", min: 34, max: 64, defaultValue: 64),
-    0xaf: ParamInfo(name: "ChGtrFxInsPrePatch", min: 0, max: 1, defaultValue: 0),
-    0xb0: ParamInfo(name: "ChGtrFxInsPostPatch", min: 0, max: 1, defaultValue: 0),
+    0x00: .init(name: "ChPairOnf", min: 0, max: 1, defaultValue: 0), 0x01: .init(name: "ChFaderLinkOnf", min: 0, max: 1, defaultValue: 1),
+    0x02: .init(name: "ChPhaseOnf", min: 0, max: 1, defaultValue: 0), 0x03: .init(name: "ChHpfOnf", min: 0, max: 1, defaultValue: 0),
+    0x04: .init(name: "ChHpfFreq", min: 0, max: 4, defaultValue: 2), 0x05: .init(name: "ChFxInsPrePatch", min: 0, max: 4, defaultValue: 0),
+    0x06: .init(name: "ChFxInsPostPatch", min: 0, max: 4, defaultValue: 0), 0x07: .init(name: "ChSendMixBus1SoloOnf", min: 0, max: 1, defaultValue: 0),
+    0x08: .init(name: "ChSendMixBus2SoloOnf", min: 0, max: 1, defaultValue: 0), 0x09: .init(name: "ChSendMixBus1Onf", min: 0, max: 1, defaultValue: 1),
+    0x0a: .init(name: "ChSendMixBus2Onf", min: 0, max: 1, defaultValue: 1), 0x0b: .init(name: "ChSendFxBusOnf", min: 0, max: 1, defaultValue: 1),
+    0x0c: .init(name: "ChSendMixBus1Level", min: 0, max: 127, defaultValue: 103), 0x0d: .init(name: "ChSendMixBus2Level", min: 0, max: 127, defaultValue: 103),
+    0x0e: .init(name: "ChSendFxBusLevel", min: 0, max: 127, defaultValue: 0), 0x0f: .init(name: "ChSendMixBus1Pan", min: -16, max: 16, defaultValue: 0),
+    0x10: .init(name: "ChSendMixBus2Pan", min: -16, max: 16, defaultValue: 0), 0x11: .init(name: "DawSendMixBus1SoloOnf", min: 0, max: 1, defaultValue: 0),
+    0x12: .init(name: "DawSendMixBus2SoloOnf", min: 0, max: 1, defaultValue: 0), 0x13: .init(name: "DawSendMixBus1Onf", min: 0, max: 1, defaultValue: 1),
+    0x14: .init(name: "DawSendMixBus2Onf", min: 0, max: 1, defaultValue: 1), 0x15: .init(name: "DawSendMixBus1Level", min: 0, max: 127, defaultValue: 103),
+    0x16: .init(name: "DawSendMixBus2Level", min: 0, max: 127, defaultValue: 103), 0x17: .init(name: "DawSendMixBus1Bal", min: -16, max: 16, defaultValue: 0),
+    0x18: .init(name: "DawSendMixBus2Bal", min: -16, max: 16, defaultValue: 0), 0x19: .init(name: "DawSendFxBusOnf", min: 0, max: 1, defaultValue: 1),
+    0x1a: .init(name: "DawSendFxBusLevel", min: 0, max: 127, defaultValue: 0), 0x1b: .init(name: "DawSendFxBusBal", min: -16, max: 16, defaultValue: 0),
+    0x1c: .init(name: "MasterMixBus1Onf", min: 0, max: 1, defaultValue: 1), 0x1d: .init(name: "MasterMixBus2Onf", min: 0, max: 1, defaultValue: 1),
+    0x1e: .init(name: "MasterMixBus1Level", min: 0, max: 127, defaultValue: 103), 0x1f: .init(name: "MasterMixBus2Level", min: 0, max: 127, defaultValue: 103),
+    0x20: .init(name: "MasterMixBus1Bal", min: -16, max: 16, defaultValue: 0), 0x21: .init(name: "MasterMixBus2Bal", min: -16, max: 16, defaultValue: 0),
+    0x22: .init(name: "PatchAuxPhoneOutput", min: 0, max: 1, defaultValue: 0), 0x23: .init(name: "PatchDawMeter", min: 0, max: 1, defaultValue: 0),
+    0x24: .init(name: "PatchMasterMeter", min: 0, max: 1, defaultValue: 0), 0x64: .init(name: "PatchLoopbackMode", min: 0, max: 1, defaultValue: 0),
+    0x25: .init(name: "PatchFxSend", min: 0, max: 1, defaultValue: 0), 0x26: .init(name: "SysFsCode", min: 0, max: 5, defaultValue: 0),
+    0x27: .init(name: "SysSoloOnf", min: 0, max: 1, defaultValue: 0), 0x28: .init(name: "HaP48VOnf", min: 0, max: 1, defaultValue: 0),
+    0x29: .init(name: "HaInputGain", min: 0, max: 1, defaultValue: 1), 0x2a: .init(name: "FxStereoLinkOnf", min: 0, max: 1, defaultValue: 0),
+    0x2b: .init(name: "FxCompBypass", min: 0, max: 1, defaultValue: 0), 0x2c: .init(name: "FxCompDrive", min: 0, max: 200, defaultValue: 100),
+    0x2d: .init(name: "FxCompAttack", min: 57, max: 283, defaultValue: 57), 0x2e: .init(name: "FxCompRelease", min: 24, max: 300, defaultValue: 24),
+    0x2f: .init(name: "FxCompRatio", min: 0, max: 120, defaultValue: 0), 0x30: .init(name: "FxCompKnee", min: 0, max: 2, defaultValue: 0),
+    0x31: .init(name: "FxCompThreshOfst", min: 0, max: 200, defaultValue: 0), 0x32: .init(name: "FxCompMakeupOfst", min: 0, max: 200, defaultValue: 0),
+    0x33: .init(name: "FxCompScFreq", min: 4, max: 124, defaultValue: 4), 0x34: .init(name: "FxCompScGain", min: 0, max: 360, defaultValue: 180),
+    0x35: .init(name: "FxCompScQual", min: 0, max: 60, defaultValue: 0), 0x36: .init(name: "FxMorphValue", min: 0, max: 120, defaultValue: 0),
+    0x37: .init(name: "FxEqBypass", min: 0, max: 1, defaultValue: 0), 0x38: .init(name: "FxEqHsvFreq", min: 60, max: 124, defaultValue: 60),
+    0x39: .init(name: "FxEqHsvGain", min: 0, max: 360, defaultValue: 180), 0x3a: .init(name: "FxEqMidFreq", min: 4, max: 124, defaultValue: 4),
+    0x3b: .init(name: "FxEqMidGain", min: 0, max: 360, defaultValue: 180), 0x3c: .init(name: "FxEqMidQual", min: 0, max: 60, defaultValue: 0),
+    0x3d: .init(name: "FxEqLsvFreq", min: 4, max: 72, defaultValue: 4), 0x3e: .init(name: "FxEqLsvGain", min: 0, max: 360, defaultValue: 180),
+    0x3f: .init(name: "FxEqPeqGain", min: 0, max: 360, defaultValue: 180), 0x40: .init(name: "FxRevBypass", min: 0, max: 1, defaultValue: 0),
+    0x41: .init(name: "FxRevType", min: 0, max: 2, defaultValue: 0), 0x42: .init(name: "FxRevTime", min: 0, max: 69, defaultValue: 23),
+    0x43: .init(name: "FxRevDiff", min: 0, max: 10, defaultValue: 10), 0x44: .init(name: "FxRevIniDly", min: 0, max: 127, defaultValue: 2),
+    0x45: .init(name: "FxRevHpf", min: 0, max: 52, defaultValue: 4), 0x46: .init(name: "FxRevLpf", min: 34, max: 60, defaultValue: 50),
+    0x47: .init(name: "FxRevRoomSize", min: 0, max: 31, defaultValue: 29), 0x48: .init(name: "FxRevHighRatio", min: 1, max: 10, defaultValue: 8),
+    0x49: .init(name: "FxRevLowRatio", min: 1, max: 14, defaultValue: 12), 0x4a: .init(name: "FxRevDecay", min: 0, max: 63, defaultValue: 27),
+    0x4b: .init(name: "FxRevBal", min: 1, max: 127, defaultValue: 127), 0x4c: .init(name: "FxRevLowFreq", min: 1, max: 59, defaultValue: 32),
+    0x4d: .init(name: "FxRevMixBus1Onf", min: 0, max: 1, defaultValue: 1), 0x4e: .init(name: "FxRevMixBus2Onf", min: 0, max: 1, defaultValue: 1),
+    0x4f: .init(name: "FxRevBus1Level", min: 0, max: 127, defaultValue: 103), 0x50: .init(name: "FxRevBus2Level", min: 0, max: 127, defaultValue: 103),
+    0x51: .init(name: "MorphSystemId", min: 0, max: 255, defaultValue: 0), 0x52: .init(name: "MorphSystemName", min: 0, max: 255, defaultValue: 0),
+    0x53: .init(name: "MorphCompAttack", min: 57, max: 283, defaultValue: 57), 0x54: .init(name: "MorphCompRelease", min: 24, max: 300, defaultValue: 24),
+    0x55: .init(name: "MorphCompRatio", min: 0, max: 120, defaultValue: 0), 0x56: .init(name: "MorphCompKnee", min: 0, max: 2, defaultValue: 0),
+    0x57: .init(name: "MorphCompThreshOfst", min: 0, max: 200, defaultValue: 0), 0x58: .init(name: "MorphCompMakeupOfst", min: 0, max: 200, defaultValue: 0),
+    0x59: .init(name: "MorphCompScFreq", min: 4, max: 124, defaultValue: 4), 0x5a: .init(name: "MorphCompScGain", min: 0, max: 360, defaultValue: 180),
+    0x5b: .init(name: "MorphCompScQual", min: 0, max: 60, defaultValue: 0), 0x5c: .init(name: "MorphEqHsvFreq", min: 60, max: 124, defaultValue: 60),
+    0x5d: .init(name: "MorphEqHsvGain", min: 0, max: 360, defaultValue: 180), 0x5e: .init(name: "MorphEqMidFreq", min: 4, max: 124, defaultValue: 4),
+    0x5f: .init(name: "MorphEqMidGain", min: 0, max: 360, defaultValue: 180), 0x60: .init(name: "MorphEqMidQual", min: 0, max: 60, defaultValue: 0),
+    0x61: .init(name: "MorphEqLsvFreq", min: 4, max: 72, defaultValue: 4), 0x62: .init(name: "MorphEqLsvGain", min: 0, max: 360, defaultValue: 180),
+    0x63: .init(name: "MorphEqPeqGain", min: 0, max: 360, defaultValue: 180), 0x65: .init(name: "GtrFxBypass", min: 0, max: 1, defaultValue: 0),
+    0x66: .init(name: "GtrFxType", min: 0, max: 3, defaultValue: 0), 0x67: .init(name: "GtrFxCleanBlend", min: 0, max: 100, defaultValue: 50),
+    0x68: .init(name: "GtrFxCleanVolume", min: 0, max: 100, defaultValue: 19), 0x69: .init(name: "GtrFxCleanDistortion", min: 0, max: 100, defaultValue: 0),
+    0x6a: .init(name: "GtrFxCleanBass", min: 0, max: 100, defaultValue: 61), 0x6b: .init(name: "GtrFxCleanMiddle", min: 0, max: 100, defaultValue: 50),
+    0x6c: .init(name: "GtrFxCleanTreble", min: 0, max: 100, defaultValue: 40), 0x6d: .init(name: "GtrFxCleanHiTreble", min: 0, max: 100, defaultValue: 30),
+    0x6e: .init(name: "GtrFxCleanUserParam07", min: 0, max: 100, defaultValue: 0), 0x6f: .init(name: "GtrFxCleanOutput", min: 0, max: 127, defaultValue: 64),
+    0x70: .init(name: "GtrFxCleanUserParam09", min: 0, max: 0, defaultValue: 0), 0x71: .init(name: "GtrFxCleanSpType", min: 0, max: 10, defaultValue: 8),
+    0x72: .init(name: "GtrFxCleanSpAir", min: 0, max: 2, defaultValue: 2), 0x73: .init(name: "GtrFxCleanMicPosition", min: 0, max: 1, defaultValue: 0),
+    0x74: .init(name: "GtrFxCleanChorus", min: 0, max: 2, defaultValue: 1), 0x75: .init(name: "GtrFxCleanVibSpeed", min: 0, max: 100, defaultValue: 50),
+    0x76: .init(name: "GtrFxCleanVibDepth", min: 0, max: 100, defaultValue: 50), 0x77: .init(name: "GtrFxCleanHidInput", min: 40, max: 88, defaultValue: 64),
+    0x78: .init(name: "GtrFxCleanHidMaxOut", min: 34, max: 64, defaultValue: 64), 0x79: .init(name: "GtrFxCrunchType", min: 0, max: 1, defaultValue: 1),
+    0x7a: .init(name: "GtrFxCrunchVolume", min: 0, max: 100, defaultValue: 46), 0x7b: .init(name: "GtrFxCrunchUserParam02", min: 0, max: 100, defaultValue: 0),
+    0x7c: .init(name: "GtrFxCrunchBass", min: 0, max: 100, defaultValue: 47), 0x7d: .init(name: "GtrFxCrunchMiddle", min: 0, max: 100, defaultValue: 70),
+    0x7e: .init(name: "GtrFxCrunchTreble", min: 0, max: 100, defaultValue: 53), 0x7f: .init(name: "GtrFxCrunchPresence", min: 0, max: 100, defaultValue: 28),
+    0x80: .init(name: "GtrFxCrunchUserParam07", min: 0, max: 100, defaultValue: 0), 0x81: .init(name: "GtrFxCrunchOutput", min: 0, max: 127, defaultValue: 47),
+    0x82: .init(name: "GtrFxCrunchUserParam09", min: 0, max: 0, defaultValue: 0), 0x83: .init(name: "GtrFxCrunchSpType", min: 0, max: 10, defaultValue: 4),
+    0x84: .init(name: "GtrFxCrunchSpAir", min: 0, max: 2, defaultValue: 2), 0x85: .init(name: "GtrFxCrunchMicPosition", min: 0, max: 1, defaultValue: 0),
+    0x86: .init(name: "GtrFxCrunchUserParam13", min: 0, max: 2, defaultValue: 0), 0x87: .init(name: "GtrFxCrunchUserParam14", min: 0, max: 100, defaultValue: 0),
+    0x88: .init(name: "GtrFxCrunchUserParam15", min: 0, max: 100, defaultValue: 0), 0x89: .init(name: "GtrFxCrunchHidInput", min: 40, max: 88, defaultValue: 64),
+    0x8a: .init(name: "GtrFxnCrunchHidMaxOut", min: 34, max: 64, defaultValue: 64), 0x8b: .init(name: "GtrFxLeadSensitivity", min: 0, max: 1, defaultValue: 0),
+    0x8c: .init(name: "GtrFxLeadPreAmp", min: 0, max: 100, defaultValue: 100), 0x8d: .init(name: "GtrFxLeadUserParam02", min: 0, max: 100, defaultValue: 0),
+    0x8e: .init(name: "GtrFxLeadBass", min: 0, max: 100, defaultValue: 66), 0x8f: .init(name: "GtrFxLeadMiddle", min: 0, max: 100, defaultValue: 80),
+    0x90: .init(name: "GtrFxLeadTreble", min: 0, max: 100, defaultValue: 30), 0x91: .init(name: "GtrFxLeadPresence", min: 0, max: 100, defaultValue: 29),
+    0x92: .init(name: "GtrFxLeadMaster", min: 0, max: 100, defaultValue: 49), 0x93: .init(name: "GtrFxLeadOutput", min: 0, max: 127, defaultValue: 42),
+    0x94: .init(name: "GtrFxLeadUserParam09", min: 0, max: 0, defaultValue: 0), 0x95: .init(name: "GtrFxLeadSpType", min: 0, max: 10, defaultValue: 1),
+    0x96: .init(name: "GtrFxLeadSpAir", min: 0, max: 2, defaultValue: 2), 0x97: .init(name: "GtrFxLeadMicPosition", min: 0, max: 1, defaultValue: 0),
+    0x98: .init(name: "GtrFxLeadUserParam13", min: 0, max: 2, defaultValue: 0), 0x99: .init(name: "GtrFxLeadUserParam14", min: 0, max: 100, defaultValue: 0),
+    0x9a: .init(name: "GtrFxLeadUserParam15", min: 0, max: 100, defaultValue: 0), 0x9b: .init(name: "GtrFxLeadHidInput", min: 40, max: 88, defaultValue: 64),
+    0x9c: .init(name: "GtrFxLeadHidMaxOut", min: 34, max: 64, defaultValue: 64), 0x9d: .init(name: "GtrFxDriveType", min: 0, max: 5, defaultValue: 3),
+    0x9e: .init(name: "GtrFxDriveGain", min: 0, max: 100, defaultValue: 75), 0x9f: .init(name: "GtrFxDriveUserParam02", min: 0, max: 100, defaultValue: 0),
+    0xa0: .init(name: "GtrFxDriveBass", min: 0, max: 100, defaultValue: 40), 0xa1: .init(name: "GtrFxDriveMiddle", min: 0, max: 100, defaultValue: 50),
+    0xa2: .init(name: "GtrFxDriveTreble", min: 0, max: 100, defaultValue: 80), 0xa3: .init(name: "GtrFxDrivePresence", min: 0, max: 100, defaultValue: 90),
+    0xa4: .init(name: "GtrFxDriveMaster", min: 0, max: 100, defaultValue: 40), 0xa5: .init(name: "GtrFxDriveOutput", min: 0, max: 127, defaultValue: 43),
+    0xa6: .init(name: "GtrFxDriveUserParam09", min: 0, max: 0, defaultValue: 0), 0xa7: .init(name: "GtrFxDriveSpType", min: 0, max: 10, defaultValue: 6),
+    0xa8: .init(name: "GtrFxDriveSpAir", min: 0, max: 2, defaultValue: 2), 0xa9: .init(name: "GtrFxDriveMicPosition", min: 0, max: 1, defaultValue: 0),
+    0xaa: .init(name: "GtrFxDriveUserParam13", min: 0, max: 2, defaultValue: 0), 0xab: .init(name: "GtrFxDriveUserParam14", min: 0, max: 100, defaultValue: 0),
+    0xac: .init(name: "GtrFxDriveUserParam15", min: 0, max: 100, defaultValue: 0), 0xad: .init(name: "GtrFxDriveHidInput", min: 40, max: 88, defaultValue: 64),
+    0xae: .init(name: "GtrFxDriveHidMaxOut", min: 34, max: 64, defaultValue: 64), 0xaf: .init(name: "ChGtrFxInsPrePatch", min: 0, max: 1, defaultValue: 0),
+    0xb0: .init(name: "ChGtrFxInsPostPatch", min: 0, max: 1, defaultValue: 0),
 ]
 
 /// Gain in dB for fader values 1...127 (index 0 is unused: value 0 means -infinity).
 public let faderDB: [Double] = [-.infinity, -74.0, -72.0, -70.0, -68.0, -66.0, -64.0, -62.0, -60.0, -58.0, -56.0, -54.0, -52.0, -50.0, -49.0, -48.0, -47.0, -46.0, -45.0, -44.0, -43.0, -42.0, -41.0, -40.0, -39.0, -38.0, -37.0, -36.0, -35.0, -34.0, -33.0, -32.0, -31.0, -30.0, -29.0, -28.0, -27.0, -26.0, -25.0, -24.0, -23.0, -22.0, -21.0, -20.0, -19.5, -19.0, -18.5, -18.0, -17.5, -17.0, -16.5, -16.0, -15.5, -15.0, -14.5, -14.0, -13.5, -13.0, -12.5, -12.0, -11.5, -11.0, -10.5, -10.0, -9.75, -9.5, -9.25, -9.0, -8.75, -8.5, -8.25, -8.0, -7.75, -7.5, -7.25, -7.0, -6.75, -6.5, -6.25, -6.0, -5.75, -5.5, -5.25, -5.0, -4.75, -4.5, -4.25, -4.0, -3.75, -3.5, -3.25, -3.0, -2.75, -2.5, -2.25, -2.0, -1.75, -1.5, -1.25, -1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75, 6.0]
 
 
-/// Display strings per value, as extracted from dspMixFx. The assignment of tables to parameters is
-/// inferred from table sizes and order (see re/PROTOCOL.md), not read from the binary.
+/// Display strings per value, as extracted from dspMixFx.
 public let displayTables: [(unit: String, values: [String])] = [
     ("", ["Off", "On"]),
     ("", ["Norma", "Reverse"]),
