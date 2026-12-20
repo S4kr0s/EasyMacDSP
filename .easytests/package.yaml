@@ -1,0 +1,12 @@
+# trigger off until the Mac mini is free for triggered runs (decision 2 in the status report)
+# headless: the audit draft said slots: ui, but the Mac mini worker has no ui slot (only headless, simulator, game), so a ui run never starts there.
+# deadline: the worker is shared with other threads.
+id: easymacdsp.package
+name: macOS package tests
+kind: unit
+targets: [mac]
+setup: []
+runner: {adapter: generic, cwd: app, command: swift test --disable-xctest --xunit-output easytests.xml, junit: easytests.xml}
+shard: none
+budget: {tests: 20m, test: 30s}
+deadline: 40m

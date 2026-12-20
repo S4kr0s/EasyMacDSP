@@ -1,0 +1,11 @@
+# trigger off until green: not run, needs a physical UR44 (manual checklist, no worker can run it)
+id: easymacdsp.ur44
+name: UR44 reconnect and routing
+kind: manual
+targets: [mac]
+setup: []
+manual:
+  - key: ur44
+    instruction: Route a known input on a physical UR44, disconnect during a pending mix start, then reconnect and read the selected route from the device.
+    expect: The app never applies the pending request to a different device and recorded audio follows the selected route.
+budget: {tests: 20m}
