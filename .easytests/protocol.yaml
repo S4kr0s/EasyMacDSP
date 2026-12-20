@@ -1,0 +1,16 @@
+# trigger off until the Mac mini is free for triggered runs (decision 2 in the status report)
+id: easymacdsp.protocol
+name: Offline UR44 decode
+kind: e2e
+targets: [mac]
+setup: []
+runner:
+  adapter: generic
+  cwd: app
+  command: |-
+    set -e
+    swift run ur44check offline Tests/Fixtures/offline.log > offline.txt
+    cat offline.txt
+    grep -Eq 'param changes re-encoded: [1-9][0-9]*, state dumps: [1-9]' offline.txt
+shard: none
+budget: {tests: 15m}
