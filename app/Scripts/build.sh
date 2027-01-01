@@ -11,7 +11,7 @@ VERSION="$(tr -d '[:space:]' < ../VERSION)" BUILD="$(git rev-list --count HEAD 2
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "../VERSION must hold a version like 1.0.0, found '$VERSION'"
 SIGN_ID="${EASY_SIGN_IDENTITY:-Developer ID Application}" INSTALLER_ID="${EASY_INSTALLER_IDENTITY:-Developer ID Installer}"
 FEED_URL="${SPARKLE_FEED_URL:-https://github.com/S4kr0s/EasyMacDSP/releases/latest/download/appcast.xml}"
-has_identity() { security find-identity -v ${2:+-p "$2"} | grep -qF "\"$1\""; }
+has_identity() { security find-identity -v ${2:+-p "$2"} | grep -qF "\"$1"; }  # the start of the name is enough, for codesign and pkgbuild too
 if [ "$RELEASE" = 1 ]; then
     has_identity "$SIGN_ID" codesigning || fail "signing identity \"$SIGN_ID\" not found in keychain (set EASY_SIGN_IDENTITY)."
     has_identity "$INSTALLER_ID" || fail "installer identity \"$INSTALLER_ID\" not found (set EASY_INSTALLER_IDENTITY)."
